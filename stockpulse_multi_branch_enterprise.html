@@ -1,0 +1,2784 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#060911" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>StockPulse Multi-Branch Enterprise</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap');
+    :root {
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
+    html {
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: 'Noto Sans Thai', 'Inter', sans-serif;
+      background-color: #060911;
+      color: #e2e8f0;
+      padding-top: var(--safe-top);
+      overflow-x: hidden;
+    }
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(51, 65, 85, 0.65);
+    }
+    .bottom-nav-safe {
+      padding-bottom: calc(0.5rem + var(--safe-bottom));
+    }
+    .main-bottom-pad {
+      padding-bottom: calc(5.5rem + var(--safe-bottom));
+    }
+    @media (min-width: 768px) {
+      .main-bottom-pad {
+        padding-bottom: 2.5rem;
+      }
+    }
+    /* Touch-friendly target utility */
+    .touch-target {
+      min-height: 44px;
+      min-width: 44px;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0b0f19; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+  </style>
+</head>
+<body class="min-h-screen bg-[#060911] text-slate-200 selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- LOGIN SCREEN -->
+  <div id="loginScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#060911]/95 backdrop-blur-md overflow-y-auto">
+    <div class="w-full max-w-lg rounded-3xl bg-[#0f172a] border border-slate-800 shadow-2xl p-5 sm:p-8 space-y-5 my-auto">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-400 to-emerald-500 flex items-center justify-center text-slate-950 font-black text-xl shadow-lg shadow-cyan-500/20 shrink-0">
+            SP
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-extrabold text-white tracking-tight">StockPulse Enterprise</h1>
+            <p class="text-xs text-slate-400" data-i18n="loginSubtitle">ระบบจัดการสต็อก ยอดขาย และหลายสาขา</p>
+          </div>
+        </div>
+
+        <!-- Language Selector -->
+        <div class="flex items-center gap-1.5 bg-[#060911] border border-slate-700/80 rounded-xl px-2.5 py-2 touch-target">
+          <span class="text-sm">🌐</span>
+          <select id="langSelectLogin" onchange="setLanguage(this.value)" aria-label="Language" class="bg-transparent text-xs font-bold text-slate-200 outline-none cursor-pointer">
+            <option value="th">🇹🇭 ไทย</option>
+            <option value="en">🇬🇧 English</option>
+            <option value="it">🇮🇹 Italiano</option>
+            <option value="ja">🇯🇵 日本語</option>
+            <option value="zh">🇨🇳 中文</option>
+            <option value="es">🇪🇸 Español</option>
+            <option value="fr">🇫🇷 Français</option>
+            <option value="de">🇩🇪 Deutsch</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400" data-i18n="selectRoleLabel">เลือกบทบาทผู้ใช้งาน</label>
+        <div class="grid grid-cols-2 gap-3">
+          <button type="button" id="roleBtnManager" onclick="selectLoginRole('manager')" class="p-3.5 rounded-2xl border border-cyan-500 bg-cyan-500/15 text-left transition touch-target">
+            <div class="flex items-center justify-between">
+              <span class="text-lg">👑</span>
+              <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-cyan-500 text-slate-950" data-i18n="roleManagerBadge">ผู้จัดการ</span>
+            </div>
+            <p class="text-sm font-bold text-white mt-2" data-i18n="roleManagerName">ผู้จัดการระบบ</p>
+            <p class="text-[11px] text-slate-400 mt-0.5 line-clamp-2" data-i18n="roleManagerDesc">ดูทุกสาขา กำไรสุทธิ อนุมัติคำสั่ง</p>
+          </button>
+
+          <button type="button" id="roleBtnStaff" onclick="selectLoginRole('staff')" class="p-3.5 rounded-2xl border border-slate-700 bg-[#060911] hover:border-slate-500 text-left transition touch-target">
+            <div class="flex items-center justify-between">
+              <span class="text-lg">🧑‍💼</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300" data-i18n="roleStaffBadge">พนักงาน</span>
+            </div>
+            <p class="text-sm font-bold text-white mt-2" data-i18n="roleStaffName">พนักงานประจำสาขา</p>
+            <p class="text-[11px] text-slate-400 mt-0.5 line-clamp-2" data-i18n="roleStaffDesc">ขายหน้าร้าน รับสินค้า บิลพัก</p>
+          </button>
+        </div>
+      </div>
+
+      <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
+        <div>
+          <label for="loginUserName" class="block text-xs font-semibold text-slate-300 mb-1" data-i18n="userNameLabel">ชื่อผู้ใช้งาน</label>
+          <input id="loginUserName" type="text" required value="Elena Rossi" class="w-full rounded-xl bg-[#060911] border border-slate-700 focus:border-cyan-400 px-3.5 py-3 text-sm text-white outline-none touch-target" />
+        </div>
+
+        <div id="staffBranchContainer" class="hidden">
+          <label for="loginStaffBranch" class="block text-xs font-semibold text-cyan-300 mb-1" data-i18n="assignedBranchLabel">สาขาที่รับผิดชอบ</label>
+          <select id="loginStaffBranch" class="w-full rounded-xl bg-[#060911] border border-cyan-500/40 px-3.5 py-3 text-sm text-white outline-none touch-target"></select>
+        </div>
+
+        <div>
+          <label for="loginPin" class="block text-xs font-semibold text-slate-300 mb-1" data-i18n="pinLabel">รหัส PIN เข้าสู่ระบบ</label>
+          <input id="loginPin" type="password" inputmode="numeric" required value="1234" class="w-full rounded-xl bg-[#060911] border border-slate-700 focus:border-cyan-400 px-3.5 py-3 text-sm font-mono text-white outline-none touch-target" />
+          <p class="text-[11px] text-slate-500 mt-1" data-i18n="demoHint">โหมดสาธิต: ใช้ PIN ใดก็ได้ (ค่าเริ่มต้น 1234) เพื่อเข้าสู่ระบบทันที</p>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 hover:opacity-95 active:scale-[0.99] text-slate-950 font-extrabold text-sm transition shadow-lg shadow-cyan-500/20 touch-target" data-i18n="loginBtn">
+          เข้าสู่ระบบ
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION SHELL -->
+  <div id="appShell" class="hidden min-h-screen flex flex-col lg:flex-row">
+    <!-- Mobile/Tablet Drawer Backdrop -->
+    <div id="sidebarBackdrop" onclick="closeSidebarMobile()" class="fixed inset-0 z-40 bg-black/75 backdrop-blur-xs hidden lg:hidden"></div>
+
+    <!-- SIDEBAR (Desktop Fixed / Mobile & Tablet Slide Drawer) -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 inset-y-0 left-0 z-50 lg:z-20 w-[290px] sm:w-72 lg:h-screen shrink-0 bg-[#0b0f19] border-r border-slate-800/90 flex flex-col justify-between p-4 space-y-4 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+      <div class="space-y-4 overflow-y-auto pr-0.5">
+        <!-- Brand & Session Badge -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-emerald-500 flex items-center justify-center text-slate-950 font-black text-base shadow-md shadow-cyan-500/20">
+              SP
+            </div>
+            <div>
+              <span class="text-sm font-extrabold text-white block leading-tight">StockPulse</span>
+              <span id="sessionRoleBadge" class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                👑 Manager
+              </span>
+            </div>
+          </div>
+          <button onclick="closeSidebarMobile()" class="lg:hidden p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 touch-target flex items-center justify-center" aria-label="Close menu">✕</button>
+        </div>
+
+        <!-- Live Connection Pill -->
+        <div class="rounded-xl bg-[#060911] border border-slate-800/90 px-3.5 py-2.5 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="relative flex h-2.5 w-2.5">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+            </span>
+            <span class="text-xs font-medium text-slate-300" data-i18n="liveStatus">เรียลไทม์: ทำงานอยู่</span>
+          </div>
+          <span id="liveClock" class="text-[11px] font-mono text-emerald-400">--:--:--</span>
+        </div>
+
+        <!-- Branch Selector Box in Sidebar -->
+        <div class="rounded-2xl bg-[#060911]/90 border border-cyan-500/30 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-cyan-400" data-i18n="sidebarBranchesTitle">🏢 จัดการสาขา</span>
+            <button id="sidebarAddBranchBtn" type="button" onclick="closeSidebarMobile(); openAddBranchModal();" class="text-xs font-bold text-emerald-400 hover:underline py-1 px-1.5" data-i18n="addBranchShort">+ เพิ่มสาขา</button>
+          </div>
+          <select id="sidebarBranchSelect" onchange="selectBranch(this.value)" aria-label="Select branch" class="w-full rounded-xl bg-[#111827] border border-slate-700 focus:border-cyan-400 px-3 py-2.5 text-xs font-bold text-white outline-none touch-target">
+          </select>
+          <p id="sidebarBranchHint" class="text-[11px] text-slate-400" data-i18n="sidebarBranchHint">ดูทุกสาขาหรือกรองตามสาขาที่เลือก</p>
+        </div>
+
+        <!-- Quick Navigation -->
+        <nav class="space-y-1" aria-label="Main navigation">
+          <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5" data-i18n="quickNavTitle">เมนูนำทาง</p>
+          <button onclick="navigateToSection('branchesSection', 'nav-branches')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-slate-800/80 hover:text-white transition touch-target">
+            <span class="flex items-center gap-2.5">
+              <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+              <span data-i18n="navBranches">ภาพรวมหลายสาขา</span>
+            </span>
+            <span id="navBranchCount" class="px-2 py-0.5 text-[11px] rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">0</span>
+          </button>
+
+          <button onclick="navigateToSection('kpiSection', 'nav-kpi')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-slate-800/80 hover:text-white transition touch-target">
+            <span class="flex items-center gap-2.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span data-i18n="navKpi">KPI รายรับและรายจ่าย</span>
+            </span>
+            <span class="text-xs text-slate-500">KPI</span>
+          </button>
+
+          <button onclick="navigateToSection('analyticsSection', 'nav-kpi')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-slate-800/80 hover:text-white transition touch-target">
+            <span class="flex items-center gap-2.5">
+              <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
+              <span data-i18n="navAnalytics">กราฟกระแสเงินสด</span>
+            </span>
+            <span class="text-xs text-slate-500">CHART</span>
+          </button>
+
+          <button onclick="navigateToSection('posSection', 'nav-pos')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-slate-800/80 hover:text-white transition touch-target">
+            <span class="flex items-center gap-2.5">
+              <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+              <span data-i18n="navPos">POS และบิลพัก</span>
+            </span>
+            <span id="navParkedCount" class="px-2 py-0.5 text-[11px] rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30">0</span>
+          </button>
+
+          <button onclick="navigateToSection('automationSection', 'nav-approvals')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-slate-800/80 hover:text-white transition touch-target">
+            <span class="flex items-center gap-2.5">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+              <span data-i18n="navApprovals">รออนุมัติและกฎอัตโนมัติ</span>
+            </span>
+            <span id="navPendingCount" class="px-2 py-0.5 text-[11px] rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">0</span>
+          </button>
+
+          <button onclick="navigateToSection('inventorySection', 'nav-inventory')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-slate-800/80 hover:text-white transition touch-target">
+            <span class="flex items-center gap-2.5">
+              <span class="w-2 h-2 rounded-full bg-violet-400"></span>
+              <span data-i18n="navInventory">ตารางสินค้าคงคลัง</span>
+            </span>
+            <span id="navSkuCount" class="px-2 py-0.5 text-[11px] rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/30">0</span>
+          </button>
+        </nav>
+
+        <!-- Quick App Tools (Audit Log Drawer & Reset Demo) -->
+        <div class="pt-2 border-t border-slate-800/80 space-y-1.5">
+          <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500" data-i18n="appToolsTitle">เครื่องมือแอป</p>
+          <button type="button" onclick="closeSidebarMobile(); openAuditDrawer();" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800/80 hover:text-white transition touch-target">
+            <span class="flex items-center gap-2"><span>📝</span> <span data-i18n="openAuditBtn">ดูบันทึกกิจกรรมทั้งหมด</span></span>
+            <span id="navAuditCount" class="px-2 py-0.5 text-[10px] rounded-full bg-slate-800 text-slate-300">0</span>
+          </button>
+          <button type="button" onclick="openResetConfirmModal()" class="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold text-amber-300/90 hover:bg-amber-500/10 transition touch-target">
+            <span>🔄</span> <span data-i18n="resetDemoBtn">รีเซ็ตข้อมูลสาธิต</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- User Footer & Logout -->
+      <div class="border-t border-slate-800/90 pt-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2 px-1">
+          <div class="truncate">
+            <p id="currentUserDisplay" class="text-xs font-bold text-white truncate">Elena Rossi</p>
+            <p id="currentUserSub" class="text-[11px] text-slate-400 truncate">Manager • All Branches</p>
+          </div>
+          <button type="button" onclick="logout()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-rose-500/20 hover:text-rose-300 text-xs font-bold text-slate-300 transition touch-target" data-i18n="logoutBtn">
+            ออก
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT COLUMN -->
+    <div class="flex-1 min-w-0 p-3 sm:p-5 md:p-6 lg:p-8 main-bottom-pad space-y-5 sm:space-y-6 max-w-[1600px] mx-auto w-full">
+      <!-- TOP APP HEADER (Sticky on Mobile/Tablet for easy access) -->
+      <header class="sticky top-2 z-30 lg:static glass-panel rounded-2xl p-3.5 sm:p-5 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3 sm:gap-4 shadow-xl shadow-black/30">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <button onclick="openSidebarMobile()" class="lg:hidden p-2.5 rounded-xl bg-slate-800/90 text-slate-200 hover:bg-slate-700 active:scale-95 transition touch-target flex items-center justify-center shrink-0" aria-label="Open menu">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h1 class="text-base sm:text-xl lg:text-2xl font-extrabold text-white tracking-tight truncate" data-i18n="appTitle">
+                  ศูนย์ควบคุมสต็อกและยอดขายหลายสาขา
+                </h1>
+                <span id="headerScopeBadge" class="px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 shrink-0">
+                  ทุกสาขา
+                </span>
+              </div>
+              <p class="hidden sm:block text-xs sm:text-sm text-slate-400 mt-0.5" data-i18n="appSubtitle">
+                จัดการการขาย รับสินค้า บิลพัก การอนุมัติคำสั่ง และเปรียบเทียบผลประกอบการแบบเรียลไทม์
+              </p>
+            </div>
+          </div>
+
+          <!-- Compact Language Selector on Mobile Header -->
+          <div class="flex xl:hidden items-center gap-1 bg-[#060911] border border-slate-700/90 rounded-xl px-2 py-1.5 shrink-0">
+            <select id="langSelectMobileHeader" onchange="setLanguage(this.value)" aria-label="Mobile Language Switcher" class="bg-transparent text-xs font-bold text-slate-200 outline-none cursor-pointer">
+              <option value="th">🇹🇭 TH</option>
+              <option value="en">🇬🇧 EN</option>
+              <option value="it">🇮🇹 IT</option>
+              <option value="ja">🇯🇵 JA</option>
+              <option value="zh">🇨🇳 ZH</option>
+              <option value="es">🇪🇸 ES</option>
+              <option value="fr">🇫🇷 FR</option>
+              <option value="de">🇩🇪 DE</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Quick Action Pills + Desktop Global Language Switcher -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-0.5 xl:pb-0 no-scrollbar">
+          <!-- Global Language Switcher (Desktop/Tablet) -->
+          <div class="hidden xl:flex items-center gap-1.5 bg-[#060911] border border-slate-700/90 rounded-xl px-2.5 py-2 touch-target">
+            <span class="text-sm">🌐</span>
+            <select id="langSelectHeader" onchange="setLanguage(this.value)" aria-label="Global Language Switcher" class="bg-transparent text-xs font-bold text-slate-200 outline-none cursor-pointer">
+              <option value="th">🇹🇭 ไทย</option>
+              <option value="en">🇬🇧 English</option>
+              <option value="it">🇮🇹 Italiano</option>
+              <option value="ja">🇯🇵 日本語</option>
+              <option value="zh">🇨🇳 中文</option>
+              <option value="es">🇪🇸 Español</option>
+              <option value="fr">🇫🇷 Français</option>
+              <option value="de">🇩🇪 Deutsch</option>
+            </select>
+          </div>
+
+          <button id="headerAddBranchBtn" onclick="openAddBranchModal()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 text-xs font-extrabold transition flex items-center gap-1.5 shrink-0 touch-target">
+            <span data-i18n="newBranchBtn">+ สาขาใหม่</span>
+          </button>
+          <button onclick="navigateToSection('posSection', 'nav-pos')" class="px-3.5 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 text-xs font-bold transition flex items-center gap-1.5 shrink-0 touch-target">
+            <span data-i18n="heldBillsBtn">บิลพัก</span>
+            <span id="headerParkedBadge" class="px-1.5 py-0.5 rounded-full bg-cyan-500 text-slate-950 font-extrabold text-[11px]">0</span>
+          </button>
+          <button onclick="navigateToSection('automationSection', 'nav-approvals')" class="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-bold transition flex items-center gap-1.5 shrink-0 touch-target">
+            <span data-i18n="pendingBtn">รออนุมัติ</span>
+            <span id="headerPendingBadge" class="px-1.5 py-0.5 rounded-full bg-amber-500 text-slate-950 font-extrabold text-[11px]">0</span>
+          </button>
+          <button onclick="openAuditDrawer()" class="px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold transition flex items-center gap-1.5 shrink-0 touch-target" title="Audit Log">
+            <span>📝</span>
+            <span class="hidden sm:inline" data-i18n="auditShortBtn">กิจกรรม</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Toast / Banner Alert Area -->
+      <div id="toastContainer" class="fixed top-20 right-4 left-4 sm:left-auto sm:w-96 z-50 space-y-2 pointer-events-none" aria-live="polite"></div>
+
+      <!-- MULTI-BRANCH OVERVIEW & BRANCH SWITCHER -->
+      <section id="branchesSection" class="scroll-mt-24 glass-panel rounded-2xl p-4 sm:p-6 space-y-4" aria-label="Multi-branch overview">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-slate-800/80 pb-4">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="text-base sm:text-xl font-bold text-white" data-i18n="multiBranchTitle">🏢 ภาพรวมหลายสาขา (เปรียบเทียบและดูรายละเอียด)</h2>
+              <span id="activeBranchPill" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                มุมมอง: ทุกสาขา
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1" data-i18n="multiBranchDesc">
+              เปรียบเทียบรายรับ รายจ่าย และสินค้าหมดคลังของแต่ละสาขา หรือคลิกที่การ์ดสาขาเพื่อกรองข้อมูลเฉพาะสาขานั้น
+            </p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" onclick="selectBranch('ALL')" id="allBranchesBtn" class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-cyan-500 text-slate-950 transition touch-target" data-i18n="allBranchesBtn">
+              🌐 ทุกสาขา
+            </button>
+            <button id="sectionAddBranchBtn" type="button" onclick="openAddBranchModal()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 transition touch-target" data-i18n="addBranchShort">
+              + เพิ่มสาขา
+            </button>
+          </div>
+        </div>
+
+        <!-- Adaptive Grid: 1 col Mobile, 2 cols Tablet, 3 cols Desktop -->
+        <div id="branchCardsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5 sm:gap-4"></div>
+      </section>
+
+      <!-- TOP KPI CARDS (Adaptive 2 cols on Tablet, 4 cols on Widescreen PC) -->
+      <section id="kpiSection" class="scroll-mt-24 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 sm:gap-4" aria-label="Key performance indicators">
+        <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-1.5 border-l-4 border-l-emerald-400">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400" data-i18n="kpiRevenue">รายรับวันนี้</span>
+            <span class="text-base">📈</span>
+          </div>
+          <p id="kpiRevenueValue" class="text-2xl sm:text-3xl font-extrabold text-emerald-400">€0.00</p>
+          <p id="kpiSalesCount" class="text-xs text-slate-400">0 รายการขาย</p>
+        </div>
+
+        <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-1.5 border-l-4 border-l-rose-400">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400" data-i18n="kpiExpense">รายจ่าย / ต้นทุนรับเข้า</span>
+            <span class="text-base">📉</span>
+          </div>
+          <p id="kpiExpenseValue" class="text-2xl sm:text-3xl font-extrabold text-rose-400">€0.00</p>
+          <p id="kpiRestockCount" class="text-xs text-slate-400">0 รายการรับสินค้า</p>
+        </div>
+
+        <div id="kpiNetProfitCard" class="glass-panel rounded-2xl p-4 sm:p-5 space-y-1.5 border-l-4 border-l-cyan-400">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400" data-i18n="kpiNetProfit">กำไรสุทธิเบื้องต้น</span>
+            <span class="text-base">💎</span>
+          </div>
+          <p id="kpiNetProfitValue" class="text-2xl sm:text-3xl font-extrabold text-cyan-400">€0.00</p>
+          <p class="text-xs text-slate-400" data-i18n="kpiNetHint">คำนวณจากรายรับหักรายจ่าย</p>
+        </div>
+
+        <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-1.5 border-l-4 border-l-amber-400">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400" data-i18n="kpiOutOfStock">สินค้าหมด / ใกล้หมด</span>
+            <span class="text-base">⚠️</span>
+          </div>
+          <p id="kpiAlertStockValue" class="text-2xl sm:text-3xl font-extrabold text-amber-400">0 / 0</p>
+          <p class="text-xs text-slate-400" data-i18n="kpiStockHint">หมดสต็อก / ต่ำกว่าขั้นต่ำ</p>
+        </div>
+      </section>
+
+      <!-- ANALYTICS SECTION (CHART.JS) -->
+      <section id="analyticsSection" class="scroll-mt-24 glass-panel rounded-2xl p-4 sm:p-6 space-y-4" aria-label="Cashflow analytics">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-800/80 pb-4">
+          <div>
+            <h2 class="text-base sm:text-xl font-bold text-white" data-i18n="chartTitle">📊 กราฟกระแสเงินสด (รายรับ vs รายจ่าย)</h2>
+            <p class="text-xs sm:text-sm text-slate-400" data-i18n="chartSubtitle">สลับมุมมองรายสัปดาห์และรายเดือนตามสาขาที่เลือก</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="chartPeriodWeekly" onclick="setChartPeriod('weekly')" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-cyan-500 text-slate-950 transition touch-target" data-i18n="weeklyBtn">รายสัปดาห์</button>
+            <button type="button" id="chartPeriodMonthly" onclick="setChartPeriod('monthly')" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition touch-target" data-i18n="monthlyBtn">รายเดือน</button>
+          </div>
+        </div>
+        <div class="h-60 sm:h-72 lg:h-80 w-full">
+          <canvas id="cashflowChart"></canvas>
+        </div>
+      </section>
+
+      <!-- POS & STOCK MOVEMENT SECTION (Adaptive 2-col on Tablet/PC) -->
+      <section id="posSection" class="scroll-mt-24 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-4 sm:gap-6" aria-label="POS and stock movement">
+        <!-- Movement Form (1 col on Tablet, 7 cols on Desktop) -->
+        <div class="md:col-span-1 xl:col-span-7 glass-panel rounded-2xl p-4 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between gap-2 border-b border-slate-800/80 pb-3.5">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-white" data-i18n="posTitle">🧾 บันทึกการขายและรับสินค้า</h2>
+              <p class="text-xs text-slate-400" data-i18n="posSubtitle">ตัดสต็อกขายออก หรือรับสินค้าเข้าคลังตามสาขา</p>
+            </div>
+          </div>
+
+          <!-- Mode Switcher -->
+          <div class="grid grid-cols-2 gap-2.5 p-1.5 rounded-2xl bg-[#060911] border border-slate-800">
+            <button type="button" id="modeOutBtn" onclick="setActionMode('out')" class="py-3 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-rose-500 text-white shadow-lg shadow-rose-950/50 touch-target" data-i18n="modeOut">
+              📤 ขายออก (In Uscita)
+            </button>
+            <button type="button" id="modeInBtn" onclick="setActionMode('in')" class="py-3 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-white touch-target" data-i18n="modeIn">
+              📥 รับเข้า (In Entrata)
+            </button>
+          </div>
+
+          <form id="movementForm" onsubmit="handleMovementSubmit(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="movementBranchSelect" class="block text-xs font-semibold text-cyan-300 mb-1.5" data-i18n="movementBranchLabel">สาขาที่ทำรายการ</label>
+                <select id="movementBranchSelect" onchange="onMovementBranchChange()" class="w-full rounded-xl bg-[#060911] border border-cyan-500/40 focus:border-cyan-400 px-3.5 py-2.5 text-sm font-semibold text-white outline-none touch-target"></select>
+              </div>
+              <div>
+                <label for="movementCustomerInput" class="block text-xs font-semibold text-slate-300 mb-1.5" data-i18n="customerLabel">ลูกค้า / อ้างอิงบิล</label>
+                <input id="movementCustomerInput" type="text" placeholder="เช่น ลูกค้าหน้าร้าน / โต๊ะ 2" class="w-full rounded-xl bg-[#060911] border border-slate-700 focus:border-cyan-400 px-3.5 py-2.5 text-sm text-white outline-none touch-target" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
+              <div class="sm:col-span-6">
+                <label for="movementProductSelect" class="block text-xs font-semibold text-slate-300 mb-1.5" data-i18n="productLabel">เลือกสินค้า</label>
+                <select id="movementProductSelect" onchange="onMovementProductChange()" class="w-full rounded-xl bg-[#060911] border border-slate-700 focus:border-cyan-400 px-3.5 py-2.5 text-sm text-white outline-none touch-target"></select>
+              </div>
+              <div class="grid grid-cols-2 sm:col-span-6 gap-3">
+                <div>
+                  <label for="movementQtyInput" class="block text-xs font-semibold text-slate-300 mb-1.5" data-i18n="qtyLabel">จำนวน (ชิ้น)</label>
+                  <input id="movementQtyInput" type="number" inputmode="numeric" min="1" value="1" required oninput="updateMovementTotalPreview()" class="w-full rounded-xl bg-[#060911] border border-slate-700 focus:border-cyan-400 px-3.5 py-2.5 text-sm font-mono text-white outline-none touch-target" />
+                </div>
+                <div>
+                  <label for="movementPriceInput" class="block text-xs font-semibold text-slate-300 mb-1.5" data-i18n="unitPriceLabel">ราคาต่อหน่วย (€)</label>
+                  <input id="movementPriceInput" type="number" inputmode="decimal" step="0.01" min="0" value="0.00" required oninput="updateMovementTotalPreview()" class="w-full rounded-xl bg-[#060911] border border-slate-700 focus:border-cyan-400 px-3.5 py-2.5 text-sm font-mono text-white outline-none touch-target" />
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-xl bg-[#060911] border border-slate-800 px-4 py-3 flex items-center justify-between">
+              <span class="text-xs text-slate-400" data-i18n="totalAmountLabel">ยอดรวมรายการนี้</span>
+              <span id="movementTotalPreview" class="text-lg sm:text-xl font-extrabold text-emerald-400">€0.00</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <button type="submit" id="submitMovementBtn" class="sm:col-span-2 py-3 px-4 rounded-xl bg-rose-500 hover:bg-rose-400 active:scale-[0.99] text-white font-extrabold text-sm transition touch-target" data-i18n="confirmMovementBtn">
+                ยืนยันทำรายการ
+              </button>
+              <button type="button" onclick="parkCurrentBill()" class="py-3 px-4 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 active:scale-[0.99] border border-cyan-500/40 text-cyan-300 font-bold text-sm transition touch-target" data-i18n="parkBillBtn">
+                ⏸ พักบิลไว้
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Held Bills Queue (1 col on Tablet, 5 cols on Desktop) -->
+        <div class="md:col-span-1 xl:col-span-5 glass-panel rounded-2xl p-4 sm:p-6 space-y-4 flex flex-col">
+          <div class="flex items-center justify-between border-b border-slate-800/80 pb-3.5">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-white" data-i18n="heldBillsTitle">⏸ บิลที่พักไว้ (Conti Sospesi)</h2>
+              <p class="text-xs text-slate-400" data-i18n="heldBillsSubtitle">เรียกกลับมาคิดเงินหรือยกเลิกบิลได้ทันที</p>
+            </div>
+            <span id="heldBillsCountBadge" class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">0</span>
+          </div>
+          <div id="heldBillsList" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1 flex-1"></div>
+        </div>
+      </section>
+
+      <!-- AUTOMATION RULES & PENDING APPROVALS (Adaptive 2-col on Tablet/PC) -->
+      <section id="automationSection" class="scroll-mt-24 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-4 sm:gap-6" aria-label="Automation rules and approvals">
+        <!-- Rules (1 col on Tablet, 5 cols on Desktop) -->
+        <div class="md:col-span-1 xl:col-span-5 glass-panel rounded-2xl p-4 sm:p-6 space-y-4">
+          <div class="border-b border-slate-800/80 pb-3.5">
+            <h2 class="text-base sm:text-lg font-bold text-white" data-i18n="rulesTitle">⚙️ กฎควบคุมอัตโนมัติ</h2>
+            <p class="text-xs text-slate-400" data-i18n="rulesSubtitle">ตั้งค่าเงื่อนไขการขายและคิวขออนุมัติ</p>
+          </div>
+
+          <div class="space-y-3">
+            <label class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-[#060911] border border-slate-800 cursor-pointer touch-target">
+              <span class="text-xs sm:text-sm text-slate-200" data-i18n="ruleLockZero">ส่งคำขออนุมัติเมื่อสต็อกเป็น 0 หรือไม่พอขาย</span>
+              <input id="ruleLockZero" type="checkbox" onchange="toggleRule('lockZeroStock', this.checked)" class="w-5 h-5 accent-cyan-400 rounded shrink-0" />
+            </label>
+
+            <label class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-[#060911] border border-slate-800 cursor-pointer touch-target">
+              <span class="text-xs sm:text-sm text-slate-200" data-i18n="ruleAskOver50">ส่งคำขออนุมัติเมื่อทำรายการมากกว่า 50 ชิ้น</span>
+              <input id="ruleAskOver50" type="checkbox" onchange="toggleRule('askOver50', this.checked)" class="w-5 h-5 accent-cyan-400 rounded shrink-0" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Pending Approvals Queue (1 col on Tablet, 7 cols on Desktop) -->
+        <div class="md:col-span-1 xl:col-span-7 glass-panel rounded-2xl p-4 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800/80 pb-3.5">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-white" data-i18n="pendingTitle">🕒 คิวรายการรออนุมัติ</h2>
+              <p class="text-xs text-slate-400" data-i18n="pendingSubtitle">ผู้จัดการสามารถอนุมัติหรือปฏิเสธคำสั่งพิเศษได้</p>
+            </div>
+            <span id="pendingQueueCountBadge" class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-500/15 text-amber-300 border border-amber-500/30">0</span>
+          </div>
+          <div id="pendingOrdersList" class="space-y-2.5 max-h-[320px] overflow-y-auto pr-1"></div>
+        </div>
+      </section>
+
+      <!-- INVENTORY SECTION (Mobile Card View < 768px | Tablet/PC Table View >= 768px) -->
+      <section id="inventorySection" class="scroll-mt-24 glass-panel rounded-2xl p-4 sm:p-6 space-y-4" aria-label="Inventory management">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-800/80 pb-4">
+          <div>
+            <h2 class="text-base sm:text-xl font-bold text-white" data-i18n="inventoryTitle">📦 รายการสินค้าคงคลัง</h2>
+            <p class="text-xs sm:text-sm text-slate-400" data-i18n="inventorySubtitle">ปรับจำนวน +1 / -1 หรือเพิ่มสินค้าใหม่เข้าสู่สาขา</p>
+          </div>
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <input id="inventorySearchInput" type="search" oninput="renderAll()" placeholder="ค้นหาสินค้า / SKU..." class="flex-1 sm:w-56 rounded-xl bg-[#060911] border border-slate-700 focus:border-cyan-400 px-3.5 py-2.5 text-xs sm:text-sm text-white outline-none touch-target" />
+            <button id="addProductBtn" type="button" onclick="openAddProductModal()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 text-xs font-extrabold transition shrink-0 touch-target" data-i18n="addProductBtn">
+              + เพิ่มสินค้า
+            </button>
+          </div>
+        </div>
+
+        <!-- MOBILE CARD VIEW (< md) -->
+        <div id="inventoryMobileCards" class="grid grid-cols-1 gap-3 md:hidden"></div>
+
+        <!-- TABLET & DESKTOP TABLE VIEW (>= md) -->
+        <div class="hidden md:block overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                <th class="py-3 px-3" data-i18n="colBranch">สาขา</th>
+                <th class="py-3 px-3" data-i18n="colProduct">สินค้า</th>
+                <th class="py-3 px-3" data-i18n="colSku">SKU</th>
+                <th class="py-3 px-3 text-center" data-i18n="colStock">คงคลัง</th>
+                <th class="py-3 px-3 text-center" data-i18n="colStatus">สถานะ</th>
+                <th class="py-3 px-3 text-right" data-i18n="colPrice">ราคาต่อหน่วย</th>
+                <th class="py-3 px-3 text-right" data-i18n="colActions">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="inventoryTableBody" class="divide-y divide-slate-800/70 text-sm"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- INLINE AUDIT LOG SECTION (With Fullscreen Drawer Trigger) -->
+      <section class="glass-panel rounded-2xl p-4 sm:p-6 space-y-3" aria-label="Activity log">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-400" data-i18n="auditTitle">📝 บันทึกกิจกรรมล่าสุด</h3>
+          <button type="button" onclick="openAuditDrawer()" class="text-xs font-bold text-cyan-400 hover:underline py-1 px-2" data-i18n="viewAllLogsBtn">เปิดดูทั้งหมด ↗</button>
+        </div>
+        <div id="auditLogList" class="space-y-1.5 text-xs text-slate-300 max-h-40 overflow-y-auto"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR (< 768px) -->
+  <nav id="mobileBottomNav" class="fixed bottom-0 inset-x-0 z-30 md:hidden bg-[#0b0f19]/95 backdrop-blur-lg border-t border-slate-800/90 bottom-nav-safe px-1.5 pt-1.5 shadow-2xl hidden" aria-label="Mobile bottom navigation">
+    <div class="grid grid-cols-5 gap-1">
+      <button type="button" id="nav-branches" onclick="navigateToSection('branchesSection', 'nav-branches')" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-cyan-400 bg-cyan-500/10 transition touch-target relative">
+        <span class="text-lg leading-none">🏢</span>
+        <span class="text-[10px] font-bold mt-1 truncate max-w-full" data-i18n="tabBranches">สาขา</span>
+        <span id="bottomBranchBadge" class="absolute top-1 right-2.5 px-1.5 py-0.2 rounded-full text-[9px] font-extrabold bg-cyan-500 text-slate-950">0</span>
+      </button>
+
+      <button type="button" id="nav-kpi" onclick="navigateToSection('kpiSection', 'nav-kpi')" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-slate-400 hover:text-white transition touch-target relative">
+        <span class="text-lg leading-none">📊</span>
+        <span class="text-[10px] font-bold mt-1 truncate max-w-full" data-i18n="tabKpi">ยอดขาย</span>
+      </button>
+
+      <button type="button" id="nav-pos" onclick="navigateToSection('posSection', 'nav-pos')" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-slate-400 hover:text-white transition touch-target relative">
+        <span class="text-lg leading-none">🧾</span>
+        <span class="text-[10px] font-bold mt-1 truncate max-w-full" data-i18n="tabPos">POS/บิล</span>
+        <span id="bottomParkedBadge" class="absolute top-1 right-2.5 px-1.5 py-0.2 rounded-full text-[9px] font-extrabold bg-rose-500 text-white">0</span>
+      </button>
+
+      <button type="button" id="nav-approvals" onclick="navigateToSection('automationSection', 'nav-approvals')" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-slate-400 hover:text-white transition touch-target relative">
+        <span class="text-lg leading-none">🕒</span>
+        <span class="text-[10px] font-bold mt-1 truncate max-w-full" data-i18n="tabApprovals">อนุมัติ</span>
+        <span id="bottomPendingBadge" class="absolute top-1 right-2.5 px-1.5 py-0.2 rounded-full text-[9px] font-extrabold bg-amber-500 text-slate-950">0</span>
+      </button>
+
+      <button type="button" id="nav-inventory" onclick="navigateToSection('inventorySection', 'nav-inventory')" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-slate-400 hover:text-white transition touch-target relative">
+        <span class="text-lg leading-none">📦</span>
+        <span class="text-[10px] font-bold mt-1 truncate max-w-full" data-i18n="tabStock">สต็อก</span>
+        <span id="bottomSkuBadge" class="absolute top-1 right-2.5 px-1.5 py-0.2 rounded-full text-[9px] font-extrabold bg-violet-500 text-white">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MODAL (BOTTOM-SHEET ON MOBILE / CENTERED ON TABLET & PC): ADD PRODUCT -->
+  <div id="addProductModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-black/75 backdrop-blur-xs">
+    <div class="w-full max-w-lg rounded-t-3xl sm:rounded-2xl bg-[#111827] border-t sm:border border-cyan-500/40 shadow-2xl p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto bottom-nav-safe">
+      <div class="w-12 h-1.5 rounded-full bg-slate-700 mx-auto sm:hidden mb-1"></div>
+      <div class="flex items-start justify-between gap-3 border-b border-slate-800 pb-3.5">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300" data-i18n="modalProductBadge">แคตตาล็อกสินค้า</span>
+          <h3 class="text-lg font-extrabold text-white mt-1" data-i18n="modalProductTitle">เพิ่มสินค้าใหม่</h3>
+        </div>
+        <button onclick="closeAddProductModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 touch-target flex items-center justify-center" aria-label="Close">✕</button>
+      </div>
+
+      <form id="addProductForm" onsubmit="handleAddProductSubmit(event)" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="newProdBranch" class="block text-xs font-semibold text-slate-300 mb-1" data-i18n="colBranch">สาขา</label>
+            <select id="newProdBranch" class="w-full rounded-xl bg-[#060911] border border-slate-700 px-3.5 py-2.5 text-sm text-white outline-none touch-target"></select>
+          </div>
+          <div>
+            <label for="newProdSku" class="block text-xs font-semibold text-slate-300 mb-1" data-i18n="colSku">SKU</label>
+            <input id="newProdSku" type="text" required placeholder="SKU-07" class="w-full rounded-xl bg-[#060911] border border-slate-700 px-3.5 py-2.5 text-sm font-mono text-white outline-none touch-target" />
+          </div>
+        </div>
+
+        <div>
+          <label for="newProdName" class="block text-xs font-semibold text-slate-300 mb-1" data-i18n="colProduct">ชื่อสินค้า</label>
+          <input id="newProdName" type="text" required placeholder="เช่น เมล็ดกาแฟเอสเปรสโซ 1kg" class="w-full rounded-xl bg-[#060911] border border-slate-700 px-3.5 py-2.5 text-sm text-white outline-none touch-target" />
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-3.5">
+          <div>
+            <label for="newProdPrice" class="block text-xs font-semibold text-slate-300 mb-1" data-i18n="unitPriceLabel">ราคาขาย (€)</label>
+            <input id="newProdPrice" type="number" inputmode="decimal" step="0.01" min="0" required value="15.00" class="w-full rounded-xl bg-[#060911] border border-slate-700 px-3 py-2.5 text-sm font-mono text-white outline-none touch-target" />
+          </div>
+          <div>
+            <label for="newProdCost" class="block text-xs font-semibold text-slate-300 mb-1" data-i18n="costLabel">ต้นทุน (€)</label>
+            <input id="newProdCost" type="number" inputmode="decimal" step="0.01" min="0" required value="8.00" class="w-full rounded-xl bg-[#060911] border border-slate-700 px-3 py-2.5 text-sm font-mono text-white outline-none touch-target" />
+          </div>
+          <div>
+            <label for="newProdStock" class="block text-xs font-semibold text-slate-300 mb-1" data-i18n="colStock">เริ่มต้น</label>
+            <input id="newProdStock" type="number" inputmode="numeric" min="0" required value="20" class="w-full rounded-xl bg-[#060911] border border-slate-700 px-3 py-2.5 text-sm font-mono text-white outline-none touch-target" />
+          </div>
+        </div>
+
+        <div class="flex gap-2.5 pt-2">
+          <button type="submit" class="flex-1 py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition touch-target" data-i18n="saveBtn">บันทึก</button>
+          <button type="button" onclick="closeAddProductModal()" class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition touch-target" data-i18n="cancelBtn">ยกเลิก</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL (BOTTOM-SHEET ON MOBILE / CENTERED ON TABLET & PC): ADD NEW BRANCH -->
+  <div id="addBranchModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-black/75 backdrop-blur-xs">
+    <div class="w-full max-w-lg rounded-t-3xl sm:rounded-2xl bg-[#111827] border-t sm:border border-emerald-500/40 shadow-2xl p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto bottom-nav-safe">
+      <div class="w-12 h-1.5 rounded-full bg-slate-700 mx-auto sm:hidden mb-1"></div>
+      <div class="flex items-start justify-between gap-3 border-b border-slate-800 pb-3.5">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300" data-i18n="modalBranchBadge">เครือข่ายสาขา</span>
+          <h3 class="text-lg font-extrabold text-white mt-1" data-i18n="modalBranchTitle">เพิ่มสาขาใหม่</h3>
+        </div>
+        <button onclick="closeAddBranchModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 touch-target flex items-center justify-center" aria-label="Close">✕</button>
+      </div>
+
+      <form id="addBranchForm" onsubmit="handleAddBranchSubmit(event)" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div class="sm:col-span-2">
+            <label for="newBranchName" class="block text-xs font-semibold text-slate-300 mb-1" data-i18n="branchNameLabel">ชื่อสาขา</label>
+            <input id="newBranchName" type="text" required placeholder="เช่น Filiale Roma Termini" class="w-full rounded-xl bg-[#060911] border border-slate-700 focus:border-emerald-400 px-3.5 py-2.5 text-sm text-white outline-none touch-target" />
+          </div>
+          <div>
+            <label for="newBranchCode" class="block text-xs font-semibold text-slate-300 mb-1" data-i18n="branchCodeLabel">รหัสสาขา</label>
+            <input id="newBranchCode" type="text" required placeholder="RM-01" class="w-full rounded-xl bg-[#060911] border border-slate-700 focus:border-emerald-400 px-3.5 py-2.5 text-sm font-mono text-white outline-none touch-target" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="newBranchCity" class="block text-xs font-semibold text-slate-300 mb-1" data-i18n="branchCityLabel">เมือง / โซน</label>
+            <input id="newBranchCity" type="text" required placeholder="Roma Centro" class="w-full rounded-xl bg-[#060911] border border-slate-700 focus:border-emerald-400 px-3.5 py-2.5 text-sm text-white outline-none touch-target" />
+          </div>
+          <div>
+            <label for="newBranchManager" class="block text-xs font-semibold text-slate-300 mb-1" data-i18n="branchManagerLabel">ผู้ดูแลสาขา</label>
+            <input id="newBranchManager" type="text" placeholder="Luca Bianchi" class="w-full rounded-xl bg-[#060911] border border-slate-700 focus:border-emerald-400 px-3.5 py-2.5 text-sm text-white outline-none touch-target" />
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-[#060911] border border-slate-800 p-3.5 flex items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-semibold text-slate-200" data-i18n="copyCatalogLabel">คัดลอกแคตตาล็อกสินค้าเริ่มต้นมายังสาขานี้</p>
+            <p class="text-[11px] text-slate-400" data-i18n="copyCatalogDesc">เพิ่มรายการสินค้ามาตรฐานเพื่อให้เริ่มขายและตรวจสต็อกได้ทันที</p>
+          </div>
+          <input id="newBranchCopyCatalog" type="checkbox" checked class="w-5 h-5 accent-emerald-500 rounded shrink-0" />
+        </div>
+
+        <div class="flex gap-2.5 pt-2">
+          <button type="submit" class="flex-1 py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition touch-target" data-i18n="createBranchBtn">สร้างสาขา</button>
+          <button type="button" onclick="closeAddBranchModal()" class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition touch-target" data-i18n="cancelBtn">ยกเลิก</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL / DRAWER: FULLSCREEN AUDIT LOG VIEWER -->
+  <div id="auditDrawerModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-black/80 backdrop-blur-xs">
+    <div class="w-full max-w-2xl h-[85vh] sm:h-[75vh] rounded-t-3xl sm:rounded-2xl bg-[#0f172a] border-t sm:border border-slate-700 shadow-2xl p-5 sm:p-6 flex flex-col justify-between gap-4 bottom-nav-safe">
+      <div>
+        <div class="w-12 h-1.5 rounded-full bg-slate-700 mx-auto sm:hidden mb-3"></div>
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3.5">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300">AUDIT TRAIL</span>
+            <h3 class="text-lg font-extrabold text-white mt-1" data-i18n="auditModalTitle">📝 ประวัติกิจกรรมทั้งหมดในระบบ</h3>
+          </div>
+          <button onclick="closeAuditDrawer()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 touch-target flex items-center justify-center" aria-label="Close">✕</button>
+        </div>
+      </div>
+
+      <div id="auditModalList" class="flex-1 overflow-y-auto space-y-2 pr-1 text-xs sm:text-sm text-slate-200"></div>
+
+      <div class="flex items-center justify-between gap-3 pt-3 border-t border-slate-800">
+        <button type="button" onclick="openResetConfirmModal()" class="px-3.5 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-bold transition touch-target" data-i18n="resetDemoBtn">
+          🔄 รีเซ็ตข้อมูลสาธิต
+        </button>
+        <button type="button" onclick="closeAuditDrawer()" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition touch-target" data-i18n="closeBtn">
+          ปิดหน้าต่าง
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRM RESET DEMO DATA (Custom UI instead of window.confirm) -->
+  <div id="resetConfirmModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-black/80 backdrop-blur-xs">
+    <div class="w-full max-w-md rounded-t-3xl sm:rounded-2xl bg-[#111827] border-t sm:border border-amber-500/40 shadow-2xl p-6 space-y-4 bottom-nav-safe">
+      <div class="w-12 h-1.5 rounded-full bg-slate-700 mx-auto sm:hidden mb-1"></div>
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center text-xl shrink-0">🔄</div>
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold text-white" data-i18n="resetConfirmTitle">รีเซ็ตข้อมูลสาธิตทั้งหมด?</h3>
+          <p class="text-xs text-slate-400 mt-0.5" data-i18n="resetConfirmDesc">ข้อมูลสาขา สต็อก ยอดขาย และบิลพักจะกลับสู่ค่าเริ่มต้นสำหรับการทดสอบใหม่</p>
+        </div>
+      </div>
+      <div class="flex gap-2.5 pt-2">
+        <button type="button" onclick="executeResetDemoData()" class="flex-1 py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm transition touch-target" data-i18n="confirmResetBtn">ยืนยันรีเซ็ต</button>
+        <button type="button" onclick="closeResetConfirmModal()" class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition touch-target" data-i18n="cancelBtn">ยกเลิก</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'stockpulse_enterprise_v5';
+    const LANG_KEY = 'stockpulse_lang_v5';
+
+    const TRANSLATIONS = {
+      th: {
+        loginSubtitle: 'ระบบจัดการสต็อก ยอดขาย และหลายสาขา',
+        selectRoleLabel: 'เลือกบทบาทผู้ใช้งาน',
+        roleManagerBadge: 'ผู้จัดการ',
+        roleManagerName: 'ผู้จัดการระบบ',
+        roleManagerDesc: 'ดูทุกสาขา กำไรสุทธิ อนุมัติคำสั่ง',
+        roleStaffBadge: 'พนักงาน',
+        roleStaffName: 'พนักงานประจำสาขา',
+        roleStaffDesc: 'ขายหน้าร้าน รับสินค้า บิลพัก',
+        userNameLabel: 'ชื่อผู้ใช้งาน',
+        assignedBranchLabel: 'สาขาที่รับผิดชอบ',
+        pinLabel: 'รหัส PIN เข้าสู่ระบบ',
+        demoHint: 'โหมดสาธิต: ใช้ PIN ใดก็ได้ (ค่าเริ่มต้น 1234) เพื่อเข้าสู่ระบบทันที',
+        loginBtn: 'เข้าสู่ระบบ',
+        liveStatus: 'เรียลไทม์: ทำงานอยู่',
+        sidebarBranchesTitle: '🏢 จัดการสาขา',
+        addBranchShort: '+ เพิ่มสาขา',
+        sidebarBranchHint: 'ดูทุกสาขาหรือกรองตามสาขาที่เลือก',
+        quickNavTitle: 'เมนูนำทาง',
+        navBranches: 'ภาพรวมหลายสาขา',
+        navKpi: 'KPI รายรับและรายจ่าย',
+        navAnalytics: 'กราฟกระแสเงินสด',
+        navPos: 'POS และบิลพัก',
+        navApprovals: 'รออนุมัติและกฎอัตโนมัติ',
+        navInventory: 'ตารางสินค้าคงคลัง',
+        appToolsTitle: 'เครื่องมือแอป',
+        openAuditBtn: 'ดูบันทึกกิจกรรมทั้งหมด',
+        resetDemoBtn: 'รีเซ็ตข้อมูลสาธิต',
+        auditShortBtn: 'กิจกรรม',
+        viewAllLogsBtn: 'เปิดดูทั้งหมด ↗',
+        auditModalTitle: '📝 ประวัติกิจกรรมทั้งหมดในระบบ',
+        closeBtn: 'ปิดหน้าต่าง',
+        resetConfirmTitle: 'รีเซ็ตข้อมูลสาธิตทั้งหมด?',
+        resetConfirmDesc: 'ข้อมูลสาขา สต็อก ยอดขาย และบิลพักจะกลับสู่ค่าเริ่มต้นสำหรับการทดสอบใหม่',
+        confirmResetBtn: 'ยืนยันรีเซ็ต',
+        tabBranches: 'สาขา',
+        tabKpi: 'ยอดขาย',
+        tabPos: 'POS/บิล',
+        tabApprovals: 'อนุมัติ',
+        tabStock: 'สต็อก',
+        logoutBtn: 'ออก',
+        appTitle: 'ศูนย์ควบคุมสต็อกและยอดขายหลายสาขา',
+        appSubtitle: 'จัดการการขาย รับสินค้า บิลพัก การอนุมัติคำสั่ง และเปรียบเทียบผลประกอบการแบบเรียลไทม์',
+        newBranchBtn: '+ สาขาใหม่',
+        heldBillsBtn: 'บิลพัก',
+        pendingBtn: 'รออนุมัติ',
+        multiBranchTitle: '🏢 ภาพรวมหลายสาขา (เปรียบเทียบและดูรายละเอียด)',
+        multiBranchDesc: 'เปรียบเทียบรายรับ รายจ่าย และสินค้าหมดคลังของแต่ละสาขา หรือคลิกที่การ์ดสาขาเพื่อกรองข้อมูลเฉพาะสาขานั้น',
+        allBranchesBtn: '🌐 ทุกสาขา',
+        kpiRevenue: 'รายรับวันนี้',
+        kpiExpense: 'รายจ่าย / ต้นทุนรับเข้า',
+        kpiNetProfit: 'กำไรสุทธิเบื้องต้น',
+        kpiNetHint: 'คำนวณจากรายรับหักรายจ่าย',
+        kpiOutOfStock: 'สินค้าหมด / ใกล้หมด',
+        kpiStockHint: 'หมดสต็อก / ต่ำกว่าขั้นต่ำ',
+        chartTitle: '📊 กราฟกระแสเงินสด (รายรับ vs รายจ่าย)',
+        chartSubtitle: 'สลับมุมมองรายสัปดาห์และรายเดือนตามสาขาที่เลือก',
+        weeklyBtn: 'รายสัปดาห์',
+        monthlyBtn: 'รายเดือน',
+        posTitle: '🧾 บันทึกการขายและรับสินค้า',
+        posSubtitle: 'ตัดสต็อกขายออก หรือรับสินค้าเข้าคลังตามสาขา',
+        modeOut: '📤 ขายออก (In Uscita)',
+        modeIn: '📥 รับเข้า (In Entrata)',
+        movementBranchLabel: 'สาขาที่ทำรายการ',
+        customerLabel: 'ลูกค้า / อ้างอิงบิล',
+        productLabel: 'เลือกสินค้า',
+        qtyLabel: 'จำนวน (ชิ้น)',
+        unitPriceLabel: 'ราคาต่อหน่วย (€)',
+        totalAmountLabel: 'ยอดรวมรายการนี้',
+        confirmMovementBtn: 'ยืนยันทำรายการ',
+        parkBillBtn: '⏸ พักบิลไว้',
+        heldBillsTitle: '⏸ บิลที่พักไว้ (Conti Sospesi)',
+        heldBillsSubtitle: 'เรียกกลับมาคิดเงินหรือยกเลิกบิลได้ทันที',
+        rulesTitle: '⚙️ กฎควบคุมอัตโนมัติ',
+        rulesSubtitle: 'ตั้งค่าเงื่อนไขการขายและคิวขออนุมัติ',
+        ruleLockZero: 'ส่งคำขออนุมัติเมื่อสต็อกเป็น 0 หรือไม่พอขาย',
+        ruleAskOver50: 'ส่งคำขออนุมัติเมื่อทำรายการมากกว่า 50 ชิ้น',
+        pendingTitle: '🕒 คิวรายการรออนุมัติ',
+        pendingSubtitle: 'ผู้จัดการสามารถอนุมัติหรือปฏิเสธคำสั่งพิเศษได้',
+        inventoryTitle: '📦 รายการสินค้าคงคลัง',
+        inventorySubtitle: 'ปรับจำนวน +1 / -1 หรือเพิ่มสินค้าใหม่เข้าสู่สาขา',
+        addProductBtn: '+ เพิ่มสินค้า',
+        colBranch: 'สาขา',
+        colProduct: 'สินค้า',
+        colSku: 'SKU',
+        colStock: 'คงคลัง',
+        colStatus: 'สถานะ',
+        colPrice: 'ราคาต่อหน่วย',
+        colActions: 'จัดการ',
+        auditTitle: '📝 บันทึกกิจกรรมล่าสุด',
+        modalProductBadge: 'แคตตาล็อกสินค้า',
+        modalProductTitle: 'เพิ่มสินค้าใหม่',
+        costLabel: 'ต้นทุน (€)',
+        saveBtn: 'บันทึก',
+        cancelBtn: 'ยกเลิก',
+        modalBranchBadge: 'เครือข่ายสาขา',
+        modalBranchTitle: 'เพิ่มสาขาใหม่',
+        branchNameLabel: 'ชื่อสาขา',
+        branchCodeLabel: 'รหัสสาขา',
+        branchCityLabel: 'เมือง / โซน',
+        branchManagerLabel: 'ผู้ดูแลสาขา',
+        copyCatalogLabel: 'คัดลอกแคตตาล็อกสินค้าเริ่มต้นมายังสาขานี้',
+        copyCatalogDesc: 'เพิ่มรายการสินค้ามาตรฐานเพื่อให้เริ่มขายและตรวจสต็อกได้ทันที',
+        createBranchBtn: 'สร้างสาขา',
+        statusOk: 'ปกติ',
+        statusLow: 'ใกล้หมด',
+        statusOut: 'หมดสต็อก',
+        allBranchesOption: '🌐 ทุกสาขา (All Branches)',
+        viewAll: 'มุมมอง: ทุกสาขา',
+        viewBranchPrefix: 'มุมมอง: ',
+        managerOnlyRestricted: 'เฉพาะผู้จัดการ',
+        checkoutBtn: 'คิดเงิน',
+        deleteBtn: 'ลบ',
+        approveBtn: 'อนุมัติ',
+        rejectBtn: 'ปฏิเสธ',
+        noHeldBills: 'ไม่มีบิลที่พักไว้',
+        noPendingOrders: 'ไม่มีรายการรออนุมัติ'
+      },
+      en: {
+        loginSubtitle: 'Multi-Branch Inventory & POS Suite',
+        selectRoleLabel: 'Select User Role',
+        roleManagerBadge: 'Manager',
+        roleManagerName: 'Store Manager',
+        roleManagerDesc: 'All branches, net profit, approvals',
+        roleStaffBadge: 'Staff',
+        roleStaffName: 'Branch Staff',
+        roleStaffDesc: 'POS sales, restocking, held bills',
+        userNameLabel: 'Username',
+        assignedBranchLabel: 'Assigned Branch',
+        pinLabel: 'Access PIN',
+        demoHint: 'Demo mode: Enter any PIN (default 1234) to sign in immediately.',
+        loginBtn: 'Sign In',
+        liveStatus: 'Live Sync: Active',
+        sidebarBranchesTitle: '🏢 Branch Control',
+        addBranchShort: '+ Add Branch',
+        sidebarBranchHint: 'View all branches or filter by a single location.',
+        quickNavTitle: 'Quick Navigation',
+        navBranches: 'Multi-Branch Overview',
+        navKpi: 'Revenue & Expense KPIs',
+        navAnalytics: 'Cashflow Chart',
+        navPos: 'POS & Held Bills',
+        navApprovals: 'Approvals & Rules',
+        navInventory: 'Inventory Table',
+        appToolsTitle: 'App Tools',
+        openAuditBtn: 'View Full Audit Log',
+        resetDemoBtn: 'Reset Demo Data',
+        auditShortBtn: 'Activity',
+        viewAllLogsBtn: 'View All ↗',
+        auditModalTitle: '📝 Full System Activity Log',
+        closeBtn: 'Close',
+        resetConfirmTitle: 'Reset all demo data?',
+        resetConfirmDesc: 'Branches, inventory, sales, and held bills will restore to initial demo state.',
+        confirmResetBtn: 'Confirm Reset',
+        tabBranches: 'Branches',
+        tabKpi: 'Sales',
+        tabPos: 'POS/Bills',
+        tabApprovals: 'Approvals',
+        tabStock: 'Stock',
+        logoutBtn: 'Exit',
+        appTitle: 'Multi-Branch Stock & Sales Command Center',
+        appSubtitle: 'Manage sales, restocking, held bills, approvals, and real-time branch performance.',
+        newBranchBtn: '+ New Branch',
+        heldBillsBtn: 'Held Bills',
+        pendingBtn: 'Pending',
+        multiBranchTitle: '🏢 Multi-Branch Overview (Compare & Inspect)',
+        multiBranchDesc: 'Compare revenue, expenses, and out-of-stock items across branches or click a card to focus.',
+        allBranchesBtn: '🌐 All Branches',
+        kpiRevenue: "Today's Revenue",
+        kpiExpense: 'Expenses / Restock Cost',
+        kpiNetProfit: 'Estimated Net Profit',
+        kpiNetHint: 'Revenue minus restock expenses',
+        kpiOutOfStock: 'Out / Low Stock',
+        kpiStockHint: 'Zero stock / below reorder level',
+        chartTitle: '📊 Cashflow Chart (Inflow vs Outflow)',
+        chartSubtitle: 'Switch between weekly and monthly views per branch selection',
+        weeklyBtn: 'Weekly',
+        monthlyBtn: 'Monthly',
+        posTitle: '🧾 POS & Stock Movement',
+        posSubtitle: 'Record sales out or restock inventory into a branch',
+        modeOut: '📤 Sale Out (In Uscita)',
+        modeIn: '📥 Restock In (In Entrata)',
+        movementBranchLabel: 'Operating Branch',
+        customerLabel: 'Customer / Reference',
+        productLabel: 'Select Product',
+        qtyLabel: 'Quantity (pcs)',
+        unitPriceLabel: 'Unit Price (€)',
+        totalAmountLabel: 'Movement Total',
+        confirmMovementBtn: 'Confirm Movement',
+        parkBillBtn: '⏸ Park Bill',
+        heldBillsTitle: '⏸ Held Bills (Conti Sospesi)',
+        heldBillsSubtitle: 'Resume checkout or cancel parked bills anytime',
+        rulesTitle: '⚙️ Automation Rules',
+        rulesSubtitle: 'Configure stock guards and approval routing',
+        ruleLockZero: 'Route to approval when stock is 0 or insufficient',
+        ruleAskOver50: 'Route to approval when quantity exceeds 50 units',
+        pendingTitle: '🕒 Pending Approval Queue',
+        pendingSubtitle: 'Managers can approve or reject flagged movements',
+        inventoryTitle: '📦 Inventory Stock Table',
+        inventorySubtitle: 'Adjust stock +1 / -1 or add new SKUs to a branch',
+        addProductBtn: '+ Add Product',
+        colBranch: 'Branch',
+        colProduct: 'Product',
+        colSku: 'SKU',
+        colStock: 'Stock',
+        colStatus: 'Status',
+        colPrice: 'Unit Price',
+        colActions: 'Actions',
+        auditTitle: '📝 Live Operator Audit Log',
+        modalProductBadge: 'Product Catalog',
+        modalProductTitle: 'Add New Product',
+        costLabel: 'Unit Cost (€)',
+        saveBtn: 'Save',
+        cancelBtn: 'Cancel',
+        modalBranchBadge: 'Store Network',
+        modalBranchTitle: 'Add New Branch',
+        branchNameLabel: 'Branch Name',
+        branchCodeLabel: 'Branch Code',
+        branchCityLabel: 'City / Area',
+        branchManagerLabel: 'Branch Manager',
+        copyCatalogLabel: 'Initialize base catalog in new branch',
+        copyCatalogDesc: 'Copy standard items so you can start sales and stock checks right away.',
+        createBranchBtn: 'Create Branch',
+        statusOk: 'In Stock',
+        statusLow: 'Low Stock',
+        statusOut: 'Out of Stock',
+        allBranchesOption: '🌐 All Branches',
+        viewAll: 'View: All Branches',
+        viewBranchPrefix: 'View: ',
+        managerOnlyRestricted: 'Manager Only',
+        checkoutBtn: 'Checkout',
+        deleteBtn: 'Delete',
+        approveBtn: 'Approve',
+        rejectBtn: 'Reject',
+        noHeldBills: 'No held bills.',
+        noPendingOrders: 'No pending orders.'
+      },
+      it: {
+        loginSubtitle: 'Suite Multi-Filiale Magazzino e POS',
+        selectRoleLabel: 'Seleziona Ruolo Utente',
+        roleManagerBadge: 'Manager',
+        roleManagerName: 'Responsabile / Manager',
+        roleManagerDesc: 'Tutte le filiali, utile netto, approvazioni',
+        roleStaffBadge: 'Staff',
+        roleStaffName: 'Addetto Filiale',
+        roleStaffDesc: 'Cassa POS, carico merce, conti sospesi',
+        userNameLabel: 'Nome Utente',
+        assignedBranchLabel: 'Filiale Assegnata',
+        pinLabel: 'Codice PIN',
+        demoHint: 'Modalità demo: inserisci qualsiasi PIN (predefinito 1234) per accedere.',
+        loginBtn: 'Accedi',
+        liveStatus: 'Tempo Reale: Attivo',
+        sidebarBranchesTitle: '🏢 Gestione Filiali',
+        addBranchShort: '+ Aggiungi Filiale',
+        sidebarBranchHint: 'Visualizza tutte le filiali o filtra per singola sede.',
+        quickNavTitle: 'Accesso Rapido',
+        navBranches: 'Panoramica Filiali',
+        navKpi: 'KPI Ricavi e Spese',
+        navAnalytics: 'Grafico Flussi',
+        navPos: 'POS e Conti Sospesi',
+        navApprovals: 'Approvazioni e Regole',
+        navInventory: 'Tabella Magazzino',
+        appToolsTitle: 'Strumenti App',
+        openAuditBtn: 'Registro Attività Completo',
+        resetDemoBtn: 'Ripristina Dati Demo',
+        auditShortBtn: 'Attività',
+        viewAllLogsBtn: 'Vedi Tutto ↗',
+        auditModalTitle: '📝 Registro Completo Attività',
+        closeBtn: 'Chiudi',
+        resetConfirmTitle: 'Ripristinare i dati demo?',
+        resetConfirmDesc: 'Filiali, scorte, vendite e conti sospesi torneranno ai valori iniziali.',
+        confirmResetBtn: 'Conferma Ripristino',
+        tabBranches: 'Filiali',
+        tabKpi: 'Vendite',
+        tabPos: 'POS/Conti',
+        tabApprovals: 'Approv.',
+        tabStock: 'Scorte',
+        logoutBtn: 'Esci',
+        appTitle: 'Centro Controllo Magazzino e Vendite Multi-Filiale',
+        appSubtitle: 'Gestisci vendite, carico merce, conti sospesi, approvazioni e sedi in tempo reale.',
+        newBranchBtn: '+ Nuova Filiale',
+        heldBillsBtn: 'Conti Sospesi',
+        pendingBtn: 'In Attesa',
+        multiBranchTitle: '🏢 Panoramica Multi-Filiale (Confronto & Dettaglio)',
+        multiBranchDesc: 'Confronta ricavi, spese e articoli esauriti tra le sedi o clicca una card.',
+        allBranchesBtn: '🌐 Tutte le Filiali',
+        kpiRevenue: 'Ricavi Oggi',
+        kpiExpense: 'Spese / Carico Merce',
+        kpiNetProfit: 'Utile Netto Stimato',
+        kpiNetHint: 'Ricavi meno costi di carico',
+        kpiOutOfStock: 'Esauriti / Sotto Scorta',
+        kpiStockHint: 'Giacenza zero / sotto soglia minima',
+        chartTitle: '📊 Grafico Flussi di Cassa',
+        chartSubtitle: 'Confronta entrate e uscite su base settimanale o mensile',
+        weeklyBtn: 'Settimanale',
+        monthlyBtn: 'Mensile',
+        posTitle: '🧾 Movimentazione Magazzino & POS',
+        posSubtitle: 'Scarico vendita o carico merce per filiale',
+        modeOut: '📤 Scarico Vendita (In Uscita)',
+        modeIn: '📥 Carico Merce (In Entrata)',
+        movementBranchLabel: 'Filiale Operativa',
+        customerLabel: 'Cliente / Riferimento',
+        productLabel: 'Seleziona Articolo',
+        qtyLabel: 'Quantità (pz)',
+        unitPriceLabel: 'Prezzo Unitario (€)',
+        totalAmountLabel: 'Totale Movimento',
+        confirmMovementBtn: 'Conferma Movimento',
+        parkBillBtn: '⏸ Metti in Sospeso',
+        heldBillsTitle: '⏸ Conti Sospesi',
+        heldBillsSubtitle: 'Riprendi il conto o annulla in qualsiasi momento',
+        rulesTitle: '⚙️ Regole di Automazione',
+        rulesSubtitle: 'Controllo scorte e inoltro approvazioni',
+        ruleLockZero: 'Invia in approvazione se giacenza 0 o insufficiente',
+        ruleAskOver50: 'Invia in approvazione per quantità oltre 50 pz',
+        pendingTitle: '🕒 Ordini in Attesa di Approvazione',
+        pendingSubtitle: 'Il Manager può approvare o rifiutare le richieste',
+        inventoryTitle: '📦 Inventario Articoli',
+        inventorySubtitle: 'Aggiorna giacenza +1 / -1 o aggiungi nuovi articoli',
+        addProductBtn: '+ Nuovo Articolo',
+        colBranch: 'Filiale',
+        colProduct: 'Articolo',
+        colSku: 'SKU',
+        colStock: 'Giacenza',
+        colStatus: 'Stato',
+        colPrice: 'Prezzo Unitario',
+        colActions: 'Azioni',
+        auditTitle: '📝 Registro Attività Operatori',
+        modalProductBadge: 'Catalogo',
+        modalProductTitle: 'Nuovo Articolo',
+        costLabel: 'Costo Unitario (€)',
+        saveBtn: 'Salva',
+        cancelBtn: 'Annulla',
+        modalBranchBadge: 'Rete Negozi',
+        modalBranchTitle: 'Aggiungi Nuova Filiale',
+        branchNameLabel: 'Nome Filiale',
+        branchCodeLabel: 'Codice Sede',
+        branchCityLabel: 'Città / Zona',
+        branchManagerLabel: 'Responsabile Sede',
+        copyCatalogLabel: 'Inizializza catalogo base nella nuova filiale',
+        copyCatalogDesc: 'Copia gli articoli standard per iniziare subito.',
+        createBranchBtn: 'Crea Filiale',
+        statusOk: 'Disponibile',
+        statusLow: 'Scorta Bassa',
+        statusOut: 'Esaurito',
+        allBranchesOption: '🌐 Tutte le Filiali',
+        viewAll: 'Vista: Tutte le Filiali',
+        viewBranchPrefix: 'Vista: ',
+        managerOnlyRestricted: 'Solo Manager',
+        checkoutBtn: 'Incassa',
+        deleteBtn: 'Elimina',
+        approveBtn: 'Approva',
+        rejectBtn: 'Rifiuta',
+        noHeldBills: 'Nessun conto sospeso.',
+        noPendingOrders: 'Nessun ordine in attesa.'
+      },
+      ja: {
+        loginSubtitle: '多店舗在庫・POS管理システム',
+        selectRoleLabel: 'ロールを選択',
+        roleManagerBadge: 'マネージャー',
+        roleManagerName: 'マネージャー',
+        roleManagerDesc: '全店舗・純利益・承認管理',
+        roleStaffBadge: 'スタッフ',
+        roleStaffName: '店舗スタッフ',
+        roleStaffDesc: 'POS販売・入荷・保留伝票',
+        userNameLabel: 'ユーザー名',
+        assignedBranchLabel: '担当店舗',
+        pinLabel: 'PINコード',
+        demoHint: 'デモモード：任意のPIN（初期値 1234）でログインできます。',
+        loginBtn: 'ログイン',
+        liveStatus: 'リアルタイム同期：稼働中',
+        sidebarBranchesTitle: '🏢 店舗管理',
+        addBranchShort: '+ 店舗追加',
+        sidebarBranchHint: '全店舗表示または店舗別に絞り込み',
+        quickNavTitle: 'クイックナビ',
+        navBranches: '多店舗概要',
+        navKpi: '売上・経費KPI',
+        navAnalytics: 'キャッシュフロー',
+        navPos: 'POS・保留伝票',
+        navApprovals: '承認・自動ルール',
+        navInventory: '在庫一覧',
+        appToolsTitle: 'アプリツール',
+        openAuditBtn: '全操作ログを表示',
+        resetDemoBtn: 'デモデータをリセット',
+        auditShortBtn: 'ログ',
+        viewAllLogsBtn: 'すべて表示 ↗',
+        auditModalTitle: '📝 システム全操作ログ',
+        closeBtn: '閉じる',
+        resetConfirmTitle: 'デモデータをリセットしますか？',
+        resetConfirmDesc: '店舗・在庫・売上・保留伝票が初期状態に戻ります。',
+        confirmResetBtn: 'リセット実行',
+        tabBranches: '店舗',
+        tabKpi: '売上',
+        tabPos: 'POS',
+        tabApprovals: '承認',
+        tabStock: '在庫',
+        logoutBtn: 'ログアウト',
+        appTitle: '多店舗在庫・売上コントロールセンター',
+        appSubtitle: '販売・入荷・保留伝票・承認・店舗比較をリアルタイムで管理します。',
+        newBranchBtn: '+ 新規店舗',
+        heldBillsBtn: '保留伝票',
+        pendingBtn: '承認待ち',
+        multiBranchTitle: '🏢 多店舗概要（比較・詳細）',
+        multiBranchDesc: '各店舗の売上・経費・欠品を比較するか、カードをクリックして絞り込みます。',
+        allBranchesBtn: '🌐 全店舗',
+        kpiRevenue: '本日の売上',
+        kpiExpense: '経費 / 入荷原価',
+        kpiNetProfit: '推定純利益',
+        kpiNetHint: '売上から入荷原価を差し引き',
+        kpiOutOfStock: '欠品 / 在庫少',
+        kpiStockHint: '在庫0 / 発注点未満',
+        chartTitle: '📊 キャッシュフロー推移',
+        chartSubtitle: '週次・月次ビューの切り替え',
+        weeklyBtn: '週次',
+        monthlyBtn: '月次',
+        posTitle: '🧾 POS・在庫入出庫',
+        posSubtitle: '店舗ごとの出庫（販売）・入庫を記録',
+        modeOut: '📤 出庫・販売',
+        modeIn: '📥 入庫・補充',
+        movementBranchLabel: '対象店舗',
+        customerLabel: '顧客 / 伝票メモ',
+        productLabel: '商品選択',
+        qtyLabel: '数量',
+        unitPriceLabel: '単価 (€)',
+        totalAmountLabel: '合計金額',
+        confirmMovementBtn: '登録する',
+        parkBillBtn: '⏸ 伝票を保留',
+        heldBillsTitle: '⏸ 保留中の伝票',
+        heldBillsSubtitle: '会計再開または削除が可能',
+        rulesTitle: '⚙️ 自動化ルール',
+        rulesSubtitle: '在庫チェックと承認フローの設定',
+        ruleLockZero: '在庫0または不足時に承認待ちへ回す',
+        ruleAskOver50: '数量50超の取引を承認待ちへ回す',
+        pendingTitle: '🕒 承認待ちキュー',
+        pendingSubtitle: 'マネージャーが承認または却下を実行',
+        inventoryTitle: '📦 在庫テーブル',
+        inventorySubtitle: '+1 / -1 のクイック調整や商品追加',
+        addProductBtn: '+ 商品追加',
+        colBranch: '店舗',
+        colProduct: '商品名',
+        colSku: 'SKU',
+        colStock: '在庫数',
+        colStatus: '状態',
+        colPrice: '単価',
+        colActions: '操作',
+        auditTitle: '📝 操作ログ',
+        modalProductBadge: '商品カタログ',
+        modalProductTitle: '新規商品を追加',
+        costLabel: '原価 (€)',
+        saveBtn: '保存',
+        cancelBtn: 'キャンセル',
+        modalBranchBadge: '店舗ネットワーク',
+        modalBranchTitle: '新規店舗を追加',
+        branchNameLabel: '店舗名',
+        branchCodeLabel: '店舗コード',
+        branchCityLabel: '都市・エリア',
+        branchManagerLabel: '店舗責任者',
+        copyCatalogLabel: '基本カタログを新店舗にコピー',
+        copyCatalogDesc: '標準商品をコピーしてすぐに運用開始できます。',
+        createBranchBtn: '店舗を作成',
+        statusOk: '在庫あり',
+        statusLow: '残りわずか',
+        statusOut: '欠品',
+        allBranchesOption: '🌐 全店舗',
+        viewAll: '表示：全店舗',
+        viewBranchPrefix: '表示：',
+        managerOnlyRestricted: 'マネージャー限定',
+        checkoutBtn: '精算',
+        deleteBtn: '削除',
+        approveBtn: '承認',
+        rejectBtn: '却下',
+        noHeldBills: '保留中の伝票はありません。',
+        noPendingOrders: '承認待ちはありません。'
+      },
+      zh: {
+        loginSubtitle: '多门店库存与收银管理系统',
+        selectRoleLabel: '选择用户角色',
+        roleManagerBadge: '店长/经理',
+        roleManagerName: '经理 / 店长',
+        roleManagerDesc: '查看全门店、净利润、审批订单',
+        roleStaffBadge: '店员',
+        roleStaffName: '门店员工',
+        roleStaffDesc: '收银销售、入库补货、挂单',
+        userNameLabel: '用户名',
+        assignedBranchLabel: '所属门店',
+        pinLabel: '登录 PIN 码',
+        demoHint: '演示模式：输入任意 PIN（默认 1234）即可登录。',
+        loginBtn: '登录',
+        liveStatus: '实时同步：在线',
+        sidebarBranchesTitle: '🏢 门店管理',
+        addBranchShort: '+ 添加门店',
+        sidebarBranchHint: '查看全部门店或按单个门店筛选',
+        quickNavTitle: '快捷导航',
+        navBranches: '多门店概览',
+        navKpi: '营收与支出 KPI',
+        navAnalytics: '现金流图表',
+        navPos: 'POS 与挂单',
+        navApprovals: '审批与自动规则',
+        navInventory: '库存列表',
+        appToolsTitle: '应用工具',
+        openAuditBtn: '查看全部操作日志',
+        resetDemoBtn: '重置演示数据',
+        auditShortBtn: '日志',
+        viewAllLogsBtn: '查看全部 ↗',
+        auditModalTitle: '📝 系统完整操作日志',
+        closeBtn: '关闭',
+        resetConfirmTitle: '确认重置所有演示数据？',
+        resetConfirmDesc: '门店、库存、营收和挂单将恢复为初始演示状态。',
+        confirmResetBtn: '确认重置',
+        tabBranches: '门店',
+        tabKpi: '营收',
+        tabPos: '收银',
+        tabApprovals: '审批',
+        tabStock: '库存',
+        logoutBtn: '退出',
+        appTitle: '多门店库存与销售指挥中心',
+        appSubtitle: '实时管理销售、补货、挂单、审批及各门店业绩对比。',
+        newBranchBtn: '+ 新建门店',
+        heldBillsBtn: '挂单',
+        pendingBtn: '待审批',
+        multiBranchTitle: '🏢 多门店概览（对比与详情）',
+        multiBranchDesc: '对比各门店营收、支出与缺货情况，或点击卡片查看单店详情。',
+        allBranchesBtn: '🌐 全部门店',
+        kpiRevenue: '今日营收',
+        kpiExpense: '支出 / 补货成本',
+        kpiNetProfit: '预估净利润',
+        kpiNetHint: '营收减去补货成本',
+        kpiOutOfStock: '缺货 / 库存偏低',
+        kpiStockHint: '零库存 / 低于安全库存',
+        chartTitle: '📊 现金流图表',
+        chartSubtitle: '切换周视图与月视图',
+        weeklyBtn: '按周',
+        monthlyBtn: '按月',
+        posTitle: '🧾 POS 与库存变动',
+        posSubtitle: '记录门店销售出库或采购入库',
+        modeOut: '📤 销售出库',
+        modeIn: '📥 采购入库',
+        movementBranchLabel: '操作门店',
+        customerLabel: '客户 / 备注',
+        productLabel: '选择商品',
+        qtyLabel: '数量',
+        unitPriceLabel: '单价 (€)',
+        totalAmountLabel: '本单合计',
+        confirmMovementBtn: '确认提交',
+        parkBillBtn: '⏸ 挂单',
+        heldBillsTitle: '⏸ 挂单列表',
+        heldBillsSubtitle: '随时恢复结账或取消挂单',
+        rulesTitle: '⚙️ 自动控制规则',
+        rulesSubtitle: '设置库存保护与审批流',
+        ruleLockZero: '库存为 0 或不足时转入审批',
+        ruleAskOver50: '单笔数量超过 50 件时转入审批',
+        pendingTitle: '🕒 待审批队列',
+        pendingSubtitle: '经理可批准或驳回特殊变动',
+        inventoryTitle: '📦 商品库存表',
+        inventorySubtitle: '快速 +1 / -1 调整库存或新增商品',
+        addProductBtn: '+ 新增商品',
+        colBranch: '门店',
+        colProduct: '商品',
+        colSku: 'SKU',
+        colStock: '库存',
+        colStatus: '状态',
+        colPrice: '单价',
+        colActions: '操作',
+        auditTitle: '📝 操作日志',
+        modalProductBadge: '商品目录',
+        modalProductTitle: '新增商品',
+        costLabel: '成本单价 (€)',
+        saveBtn: '保存',
+        cancelBtn: '取消',
+        modalBranchBadge: '门店网络',
+        modalBranchTitle: '新增门店',
+        branchNameLabel: '门店名称',
+        branchCodeLabel: '门店编号',
+        branchCityLabel: '城市 / 区域',
+        branchManagerLabel: '门店负责人',
+        copyCatalogLabel: '复制基础商品目录到新门店',
+        copyCatalogDesc: '复制标准商品以便立即开始销售与盘点。',
+        createBranchBtn: '创建门店',
+        statusOk: '充足',
+        statusLow: '偏低',
+        statusOut: '缺货',
+        allBranchesOption: '🌐 全部门店',
+        viewAll: '视图：全部门店',
+        viewBranchPrefix: '视图：',
+        managerOnlyRestricted: '仅限经理',
+        checkoutBtn: '结账',
+        deleteBtn: '删除',
+        approveBtn: '批准',
+        rejectBtn: '驳回',
+        noHeldBills: '暂无挂单。',
+        noPendingOrders: '暂无待审批项目。'
+      },
+      es: {
+        loginSubtitle: 'Suite Multi-Sucursal de Inventario y POS',
+        selectRoleLabel: 'Seleccionar Rol',
+        roleManagerBadge: 'Gerente',
+        roleManagerName: 'Gerente / Mánager',
+        roleManagerDesc: 'Todas las sedes, beneficio neto, aprobaciones',
+        roleStaffBadge: 'Personal',
+        roleStaffName: 'Personal de Sucursal',
+        roleStaffDesc: 'Ventas POS, reposición, cuentas en espera',
+        userNameLabel: 'Usuario',
+        assignedBranchLabel: 'Sucursal Asignada',
+        pinLabel: 'Código PIN',
+        demoHint: 'Modo demo: introduce cualquier PIN (por defecto 1234) para entrar.',
+        loginBtn: 'Iniciar Sesión',
+        liveStatus: 'En Vivo: Activo',
+        sidebarBranchesTitle: '🏢 Sucursales',
+        addBranchShort: '+ Añadir Sede',
+        sidebarBranchHint: 'Ver todas las sedes o filtrar por sucursal.',
+        quickNavTitle: 'Navegación Rápida',
+        navBranches: 'Resumen Sucursales',
+        navKpi: 'KPI Ingresos y Gastos',
+        navAnalytics: 'Flujo de Caja',
+        navPos: 'POS y Cuentas',
+        navApprovals: 'Aprobaciones y Reglas',
+        navInventory: 'Inventario',
+        appToolsTitle: 'Herramientas',
+        openAuditBtn: 'Ver Registro Completo',
+        resetDemoBtn: 'Restablecer Demo',
+        auditShortBtn: 'Actividad',
+        viewAllLogsBtn: 'Ver Todo ↗',
+        auditModalTitle: '📝 Registro Completo de Actividad',
+        closeBtn: 'Cerrar',
+        resetConfirmTitle: '¿Restablecer datos de demostración?',
+        resetConfirmDesc: 'Sedes, stock, ventas y cuentas en espera volverán al estado inicial.',
+        confirmResetBtn: 'Confirmar',
+        tabBranches: 'Sedes',
+        tabKpi: 'Ventas',
+        tabPos: 'POS',
+        tabApprovals: 'Aprob.',
+        tabStock: 'Stock',
+        logoutBtn: 'Salir',
+        appTitle: 'Centro de Control Multi-Sucursal',
+        appSubtitle: 'Gestiona ventas, reposición, cuentas en espera, aprobaciones y sedes.',
+        newBranchBtn: '+ Nueva Sede',
+        heldBillsBtn: 'En Espera',
+        pendingBtn: 'Pendientes',
+        multiBranchTitle: '🏢 Resumen Multi-Sucursal',
+        multiBranchDesc: 'Compara ingresos, gastos y agotados o haz clic en una sucursal.',
+        allBranchesBtn: '🌐 Todas las Sedes',
+        kpiRevenue: 'Ingresos Hoy',
+        kpiExpense: 'Gastos / Reposición',
+        kpiNetProfit: 'Beneficio Neto Est.',
+        kpiNetHint: 'Ingresos menos coste de reposición',
+        kpiOutOfStock: 'Agotados / Bajo Stock',
+        kpiStockHint: 'Stock cero / bajo mínimo',
+        chartTitle: '📊 Gráfico de Flujo de Caja',
+        chartSubtitle: 'Vista semanal o mensual por sucursal',
+        weeklyBtn: 'Semanal',
+        monthlyBtn: 'Mensual',
+        posTitle: '🧾 POS y Movimiento de Stock',
+        posSubtitle: 'Registrar venta o entrada de mercancía',
+        modeOut: '📤 Venta (Salida)',
+        modeIn: '📥 Reposición (Entrada)',
+        movementBranchLabel: 'Sucursal Operativa',
+        customerLabel: 'Cliente / Referencia',
+        productLabel: 'Seleccionar Producto',
+        qtyLabel: 'Cantidad',
+        unitPriceLabel: 'Precio Unitario (€)',
+        totalAmountLabel: 'Total Movimiento',
+        confirmMovementBtn: 'Confirmar',
+        parkBillBtn: '⏸ Pausar Cuenta',
+        heldBillsTitle: '⏸ Cuentas en Espera',
+        heldBillsSubtitle: 'Reanuda el cobro o elimina la cuenta',
+        rulesTitle: '⚙️ Reglas Automáticas',
+        rulesSubtitle: 'Control de stock y aprobaciones',
+        ruleLockZero: 'Enviar a aprobación si el stock es 0 o insuficiente',
+        ruleAskOver50: 'Enviar a aprobación si supera 50 unidades',
+        pendingTitle: '🕒 Cola de Aprobación',
+        pendingSubtitle: 'El gerente puede aprobar o rechazar',
+        inventoryTitle: '📦 Tabla de Inventario',
+        inventorySubtitle: 'Ajusta +1 / -1 o añade nuevos productos',
+        addProductBtn: '+ Nuevo Producto',
+        colBranch: 'Sucursal',
+        colProduct: 'Producto',
+        colSku: 'SKU',
+        colStock: 'Stock',
+        colStatus: 'Estado',
+        colPrice: 'Precio Unit.',
+        colActions: 'Acciones',
+        auditTitle: '📝 Registro de Actividad',
+        modalProductBadge: 'Catálogo',
+        modalProductTitle: 'Nuevo Producto',
+        costLabel: 'Coste Unitario (€)',
+        saveBtn: 'Guardar',
+        cancelBtn: 'Cancelar',
+        modalBranchBadge: 'Red de Tiendas',
+        modalBranchTitle: 'Nueva Sucursal',
+        branchNameLabel: 'Nombre Sucursal',
+        branchCodeLabel: 'Código',
+        branchCityLabel: 'Ciudad / Zona',
+        branchManagerLabel: 'Responsable',
+        copyCatalogLabel: 'Copiar catálogo base a la nueva sede',
+        copyCatalogDesc: 'Copia artículos estándar para empezar de inmediato.',
+        createBranchBtn: 'Crear Sucursal',
+        statusOk: 'Disponible',
+        statusLow: 'Stock Bajo',
+        statusOut: 'Agotado',
+        allBranchesOption: '🌐 Todas las Sedes',
+        viewAll: 'Vista: Todas las Sedes',
+        viewBranchPrefix: 'Vista: ',
+        managerOnlyRestricted: 'Solo Gerente',
+        checkoutBtn: 'Cobrar',
+        deleteBtn: 'Eliminar',
+        approveBtn: 'Aprobar',
+        rejectBtn: 'Rechazar',
+        noHeldBills: 'Sin cuentas en espera.',
+        noPendingOrders: 'Sin órdenes pendientes.'
+      },
+      fr: {
+        loginSubtitle: 'Suite Multi-Agences Stock & POS',
+        selectRoleLabel: 'Choisir un Rôle',
+        roleManagerBadge: 'Manager',
+        roleManagerName: 'Responsable / Manager',
+        roleManagerDesc: 'Toutes agences, bénéfice net, validations',
+        roleStaffBadge: 'Équipe',
+        roleStaffName: 'Personnel Agence',
+        roleStaffDesc: 'Caisse POS, réassort, tickets en attente',
+        userNameLabel: 'Nom d’utilisateur',
+        assignedBranchLabel: 'Agence Assignée',
+        pinLabel: 'Code PIN',
+        demoHint: 'Mode démo : saisissez n’importe quel PIN (défaut 1234).',
+        loginBtn: 'Connexion',
+        liveStatus: 'Temps Réel : Actif',
+        sidebarBranchesTitle: '🏢 Agences',
+        addBranchShort: '+ Ajouter Agence',
+        sidebarBranchHint: 'Voir toutes les agences ou filtrer.',
+        quickNavTitle: 'Navigation Rapide',
+        navBranches: 'Vue Multi-Agences',
+        navKpi: 'KPI Revenus & Dépenses',
+        navAnalytics: 'Flux de Trésorerie',
+        navPos: 'POS & Tickets',
+        navApprovals: 'Validations & Règles',
+        navInventory: 'Inventaire',
+        appToolsTitle: 'Outils App',
+        openAuditBtn: 'Journal Complet',
+        resetDemoBtn: 'Réinitialiser Démo',
+        auditShortBtn: 'Activité',
+        viewAllLogsBtn: 'Tout Voir ↗',
+        auditModalTitle: '📝 Journal Complet d’Activité',
+        closeBtn: 'Fermer',
+        resetConfirmTitle: 'Réinitialiser les données démo ?',
+        resetConfirmDesc: 'Agences, stocks, ventes et tickets reviendront à l’état initial.',
+        confirmResetBtn: 'Confirmer',
+        tabBranches: 'Agences',
+        tabKpi: 'Ventes',
+        tabPos: 'POS',
+        tabApprovals: 'Valid.',
+        tabStock: 'Stock',
+        logoutBtn: 'Quitter',
+        appTitle: 'Centre de Contrôle Stock & Ventes Multi-Agences',
+        appSubtitle: 'Gérez ventes, réassort, tickets suspendus, validations et agences.',
+        newBranchBtn: '+ Nouvelle Agence',
+        heldBillsBtn: 'En Attente',
+        pendingBtn: 'À Valider',
+        multiBranchTitle: '🏢 Vue Multi-Agences',
+        multiBranchDesc: 'Comparez revenus, dépenses et ruptures ou cliquez sur une agence.',
+        allBranchesBtn: '🌐 Toutes les Agences',
+        kpiRevenue: 'Revenus du Jour',
+        kpiExpense: 'Dépenses / Réassort',
+        kpiNetProfit: 'Bénéfice Net Est.',
+        kpiNetHint: 'Revenus moins coûts de réassort',
+        kpiOutOfStock: 'Rupture / Stock Bas',
+        kpiStockHint: 'Stock nul / sous seuil minimum',
+        chartTitle: '📊 Graphique de Trésorerie',
+        chartSubtitle: 'Vue hebdomadaire ou mensuelle',
+        weeklyBtn: 'Hebdomadaire',
+        monthlyBtn: 'Mensuel',
+        posTitle: '🧾 POS & Mouvement de Stock',
+        posSubtitle: 'Enregistrer une vente ou une entrée de stock',
+        modeOut: '📤 Vente (Sortie)',
+        modeIn: '📥 Réassort (Entrée)',
+        movementBranchLabel: 'Agence Opérationnelle',
+        customerLabel: 'Client / Référence',
+        productLabel: 'Choisir un Produit',
+        qtyLabel: 'Quantité',
+        unitPriceLabel: 'Prix Unitaire (€)',
+        totalAmountLabel: 'Total Mouvement',
+        confirmMovementBtn: 'Valider',
+        parkBillBtn: '⏸ Mettre en Attente',
+        heldBillsTitle: '⏸ Tickets en Attente',
+        heldBillsSubtitle: 'Reprendre l’encaissement ou supprimer',
+        rulesTitle: '⚙️ Règles Automatiques',
+        rulesSubtitle: 'Contrôle stock et circuit de validation',
+        ruleLockZero: 'Envoyer en validation si stock nul ou insuffisant',
+        ruleAskOver50: 'Envoyer en validation si quantité > 50',
+        pendingTitle: '🕒 File de Validation',
+        pendingSubtitle: 'Le manager peut approuver ou refuser',
+        inventoryTitle: '📦 Tableau d’Inventaire',
+        inventorySubtitle: 'Ajuster +1 / -1 ou ajouter des produits',
+        addProductBtn: '+ Ajouter Produit',
+        colBranch: 'Agence',
+        colProduct: 'Produit',
+        colSku: 'SKU',
+        colStock: 'Stock',
+        colStatus: 'État',
+        colPrice: 'Prix Unit.',
+        colActions: 'Actions',
+        auditTitle: '📝 Journal d’Activité',
+        modalProductBadge: 'Catalogue',
+        modalProductTitle: 'Nouveau Produit',
+        costLabel: 'Coût Unitaire (€)',
+        saveBtn: 'Enregistrer',
+        cancelBtn: 'Annuler',
+        modalBranchBadge: 'Réseau Agences',
+        modalBranchTitle: 'Nouvelle Agence',
+        branchNameLabel: 'Nom de l’Agence',
+        branchCodeLabel: 'Code',
+        branchCityLabel: 'Ville / Zone',
+        branchManagerLabel: 'Responsable',
+        copyCatalogLabel: 'Copier le catalogue de base',
+        copyCatalogDesc: 'Copie les articles standards pour démarrer vite.',
+        createBranchBtn: 'Créer l’Agence',
+        statusOk: 'En Stock',
+        statusLow: 'Stock Bas',
+        statusOut: 'Rupture',
+        allBranchesOption: '🌐 Toutes les Agences',
+        viewAll: 'Vue : Toutes les Agences',
+        viewBranchPrefix: 'Vue : ',
+        managerOnlyRestricted: 'Manager Uniquement',
+        checkoutBtn: 'Encaisser',
+        deleteBtn: 'Supprimer',
+        approveBtn: 'Approuver',
+        rejectBtn: 'Refuser',
+        noHeldBills: 'Aucun ticket en attente.',
+        noPendingOrders: 'Aucune validation en attente.'
+      },
+      de: {
+        loginSubtitle: 'Multi-Filialen Lager- & POS-System',
+        selectRoleLabel: 'Rolle Auswählen',
+        roleManagerBadge: 'Manager',
+        roleManagerName: 'Filialleiter / Manager',
+        roleManagerDesc: 'Alle Filialen, Nettogewinn, Freigaben',
+        roleStaffBadge: 'Mitarbeiter',
+        roleStaffName: 'Filialmitarbeiter',
+        roleStaffDesc: 'POS-Verkauf, Wareneingang, Parkbons',
+        userNameLabel: 'Benutzername',
+        assignedBranchLabel: 'Zugewiesene Filiale',
+        pinLabel: 'PIN-Code',
+        demoHint: 'Demo-Modus: Beliebige PIN (Standard 1234) eingeben.',
+        loginBtn: 'Anmelden',
+        liveStatus: 'Live-Sync: Aktiv',
+        sidebarBranchesTitle: '🏢 Filialen',
+        addBranchShort: '+ Filiale',
+        sidebarBranchHint: 'Alle Filialen anzeigen oder filtern.',
+        quickNavTitle: 'Schnellnavigation',
+        navBranches: 'Filialübersicht',
+        navKpi: 'Umsatz- & Kosten-KPIs',
+        navAnalytics: 'Cashflow-Chart',
+        navPos: 'POS & Parkbons',
+        navApprovals: 'Freigaben & Regeln',
+        navInventory: 'Lagerbestand',
+        appToolsTitle: 'App-Tools',
+        openAuditBtn: 'Gesamtes Protokoll',
+        resetDemoBtn: 'Demo zurücksetzen',
+        auditShortBtn: 'Protokoll',
+        viewAllLogsBtn: 'Alle ansehen ↗',
+        auditModalTitle: '📝 Vollständiges Aktivitätenprotokoll',
+        closeBtn: 'Schließen',
+        resetConfirmTitle: 'Demo-Daten zurücksetzen?',
+        resetConfirmDesc: 'Filialen, Bestände, Umsätze und Parkbons werden zurückgesetzt.',
+        confirmResetBtn: 'Zurücksetzen',
+        tabBranches: 'Filialen',
+        tabKpi: 'Umsatz',
+        tabPos: 'POS',
+        tabApprovals: 'Freigabe',
+        tabStock: 'Lager',
+        logoutBtn: 'Abmelden',
+        appTitle: 'Multi-Filialen Lager- & Verkaufszentrale',
+        appSubtitle: 'Verkäufe, Wareneingang, Parkbons, Freigaben und Filialen in Echtzeit.',
+        newBranchBtn: '+ Neue Filiale',
+        heldBillsBtn: 'Parkbons',
+        pendingBtn: 'Offen',
+        multiBranchTitle: '🏢 Multi-Filialen Übersicht',
+        multiBranchDesc: 'Umsatz, Kosten und Ausverkäufe vergleichen oder Filiale wählen.',
+        allBranchesBtn: '🌐 Alle Filialen',
+        kpiRevenue: 'Umsatz Heute',
+        kpiExpense: 'Kosten / Wareneingang',
+        kpiNetProfit: 'Geschätzter Nettogewinn',
+        kpiNetHint: 'Umsatz minus Wareneingangskosten',
+        kpiOutOfStock: 'Ausverkauft / Knapp',
+        kpiStockHint: 'Bestand 0 / unter Mindestbestand',
+        chartTitle: '📊 Cashflow-Diagramm',
+        chartSubtitle: 'Wochen- oder Monatsansicht wechseln',
+        weeklyBtn: 'Wöchentlich',
+        monthlyBtn: 'Monatlich',
+        posTitle: '🧾 POS & Lagerbewegung',
+        posSubtitle: 'Verkauf buchen oder Bestand einlagern',
+        modeOut: '📤 Verkauf (Ausgang)',
+        modeIn: '📥 Wareneingang',
+        movementBranchLabel: 'Aktive Filiale',
+        customerLabel: 'Kunde / Referenz',
+        productLabel: 'Artikel wählen',
+        qtyLabel: 'Menge',
+        unitPriceLabel: 'Stückpreis (€)',
+        totalAmountLabel: 'Gesamtbetrag',
+        confirmMovementBtn: 'Buchen',
+        parkBillBtn: '⏸ Bon Parken',
+        heldBillsTitle: '⏸ Geparkte Bons',
+        heldBillsSubtitle: 'Kassieren fortsetzen oder Bon löschen',
+        rulesTitle: '⚙️ Automatikregeln',
+        rulesSubtitle: 'Bestandsschutz & Freigabe-Routing',
+        ruleLockZero: 'Zur Freigabe senden bei Bestand 0 oder zu gering',
+        ruleAskOver50: 'Zur Freigabe senden bei Menge über 50 Stück',
+        pendingTitle: '🕒 Freigabewarteschlange',
+        pendingSubtitle: 'Manager kann Buchungen freigeben oder ablehnen',
+        inventoryTitle: '📦 Bestandstabelle',
+        inventorySubtitle: '+1 / -1 Schnellbuchung oder Artikel anlegen',
+        addProductBtn: '+ Artikel',
+        colBranch: 'Filiale',
+        colProduct: 'Artikel',
+        colSku: 'SKU',
+        colStock: 'Bestand',
+        colStatus: 'Status',
+        colPrice: 'Stückpreis',
+        colActions: 'Aktionen',
+        auditTitle: '📝 Aktivitätenprotokoll',
+        modalProductBadge: 'Artikelkatalog',
+        modalProductTitle: 'Neuer Artikel',
+        costLabel: 'Einkaufspreis (€)',
+        saveBtn: 'Speichern',
+        cancelBtn: 'Abbrechen',
+        modalBranchBadge: 'Filialnetz',
+        modalBranchTitle: 'Neue Filiale anlegen',
+        branchNameLabel: 'Filialname',
+        branchCodeLabel: 'Filialcode',
+        branchCityLabel: 'Stadt / Bereich',
+        branchManagerLabel: 'Filialleitung',
+        copyCatalogLabel: 'Basis-Katalog in neue Filiale kopieren',
+        copyCatalogDesc: 'Kopiert Standardartikel für den sofortigen Start.',
+        createBranchBtn: 'Filiale erstellen',
+        statusOk: 'Verfügbar',
+        statusLow: 'Knapp',
+        statusOut: 'Ausverkauft',
+        allBranchesOption: '🌐 Alle Filialen',
+        viewAll: 'Ansicht: Alle Filialen',
+        viewBranchPrefix: 'Ansicht: ',
+        managerOnlyRestricted: 'Nur Manager',
+        checkoutBtn: 'Kassieren',
+        deleteBtn: 'Löschen',
+        approveBtn: 'Freigeben',
+        rejectBtn: 'Ablehnen',
+        noHeldBills: 'Keine geparkten Bons.',
+        noPendingOrders: 'Keine offenen Freigaben.'
+      }
+    };
+
+    const INITIAL_BRANCHES = [
+      { id: 'BR-MI01', code: 'MI-01', name: 'Filiale Milano Duomo', city: 'Milano Centro', manager: 'Elena Rossi' },
+      { id: 'BR-TO02', code: 'TO-02', name: 'Filiale Torino Porta Nuova', city: 'Torino', manager: 'Marco Conti' },
+      { id: 'BR-BO03', code: 'BO-03', name: 'Filiale Bologna Indipendenza', city: 'Bologna', manager: 'Sara Ferri' }
+    ];
+
+    const INITIAL_PRODUCTS = [
+      { uid: 'BR-MI01-SKU-01', id: 'SKU-01', branchId: 'BR-MI01', name: 'Caffè in Grani Tostatura Scura (500g)', price: 14.50, cost: 8.20, stock: 42, minStock: 10 },
+      { uid: 'BR-MI01-SKU-02', id: 'SKU-02', branchId: 'BR-MI01', name: 'Borracce Termiche Acciaio 850ml', price: 24.90, cost: 13.00, stock: 8, minStock: 10 },
+      { uid: 'BR-MI01-SKU-03', id: 'SKU-03', branchId: 'BR-MI01', name: 'Sciroppo Vaniglia Bourbon (750ml)', price: 11.80, cost: 6.40, stock: 0, minStock: 8 },
+      { uid: 'BR-MI01-SKU-04', id: 'SKU-04', branchId: 'BR-MI01', name: 'Sacchetti Carta Kraft (Conf. 50 pz)', price: 6.50, cost: 3.10, stock: 6, minStock: 12 },
+
+      { uid: 'BR-TO02-SKU-01', id: 'SKU-01', branchId: 'BR-TO02', name: 'Caffè in Grani Tostatura Scura (500g)', price: 14.50, cost: 8.20, stock: 18, minStock: 10 },
+      { uid: 'BR-TO02-SKU-05', id: 'SKU-05', branchId: 'BR-TO02', name: 'Buste Sigillanti Salva-Aroma (100 pz)', price: 8.90, cost: 4.50, stock: 0, minStock: 10 },
+      { uid: 'BR-TO02-SKU-06', id: 'SKU-06', branchId: 'BR-TO02', name: 'Matcha Cerimoniale Giapponese (200g)', price: 29.00, cost: 16.50, stock: 14, minStock: 8 },
+
+      { uid: 'BR-BO03-SKU-01', id: 'SKU-01', branchId: 'BR-BO03', name: 'Caffè in Grani Tostatura Scura (500g)', price: 14.50, cost: 8.20, stock: 0, minStock: 10 },
+      { uid: 'BR-BO03-SKU-02', id: 'SKU-02', branchId: 'BR-BO03', name: 'Borracce Termiche Acciaio 850ml', price: 24.90, cost: 13.00, stock: 22, minStock: 10 },
+      { uid: 'BR-BO03-SKU-06', id: 'SKU-06', branchId: 'BR-BO03', name: 'Matcha Cerimoniale Giapponese (200g)', price: 29.00, cost: 16.50, stock: 5, minStock: 8 }
+    ];
+
+    const DEFAULT_BRANCH_FINANCIALS = {
+      'BR-MI01': {
+        todayRevenue: 468.50,
+        todayExpense: 189.00,
+        salesCount: 6,
+        restockCount: 2,
+        weeklyData: {
+          labels: ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'],
+          inflow: [420, 490, 380, 560, 690, 840, 760],
+          outflow: [210, 250, 170, 310, 360, 440, 380]
+        },
+        monthlyData: {
+          labels: ['Sett 1', 'Sett 2', 'Sett 3', 'Sett 4'],
+          inflow: [3200, 3650, 3420, 4140],
+          outflow: [1700, 1920, 1780, 2120]
+        }
+      },
+      'BR-TO02': {
+        todayRevenue: 312.00,
+        todayExpense: 124.50,
+        salesCount: 4,
+        restockCount: 1,
+        weeklyData: {
+          labels: ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'],
+          inflow: [250, 285, 240, 330, 410, 510, 460],
+          outflow: [120, 150, 100, 210, 220, 270, 220]
+        },
+        monthlyData: {
+          labels: ['Sett 1', 'Sett 2', 'Sett 3', 'Sett 4'],
+          inflow: [1950, 2210, 2120, 2480],
+          outflow: [1020, 1180, 1090, 1290]
+        }
+      },
+      'BR-BO03': {
+        todayRevenue: 245.00,
+        todayExpense: 95.00,
+        salesCount: 3,
+        restockCount: 1,
+        weeklyData: {
+          labels: ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'],
+          inflow: [170, 190, 170, 230, 280, 340, 320],
+          outflow: [90, 110, 70, 160, 140, 180, 160]
+        },
+        monthlyData: {
+          labels: ['Sett 1', 'Sett 2', 'Sett 3', 'Sett 4'],
+          inflow: [1300, 1420, 1400, 1500],
+          outflow: [700, 790, 690, 800]
+        }
+      }
+    };
+
+    function createEmptyBranchFinancials() {
+      return {
+        todayRevenue: 0,
+        todayExpense: 0,
+        salesCount: 0,
+        restockCount: 0,
+        weeklyData: {
+          labels: ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'],
+          inflow: [0, 0, 0, 0, 0, 0, 0],
+          outflow: [0, 0, 0, 0, 0, 0, 0]
+        },
+        monthlyData: {
+          labels: ['Sett 1', 'Sett 2', 'Sett 3', 'Sett 4'],
+          inflow: [0, 0, 0, 0],
+          outflow: [0, 0, 0, 0]
+        }
+      };
+    }
+
+    function createInitialState() {
+      return {
+        session: null,
+        branches: JSON.parse(JSON.stringify(INITIAL_BRANCHES)),
+        selectedBranchId: 'ALL',
+        movementBranchId: 'BR-MI01',
+        actionMode: 'out',
+        chartPeriod: 'weekly',
+        products: JSON.parse(JSON.stringify(INITIAL_PRODUCTS)),
+        branchFinancials: JSON.parse(JSON.stringify(DEFAULT_BRANCH_FINANCIALS)),
+        rules: {
+          lockZeroStock: true,
+          askOver50: true
+        },
+        heldBills: [
+          {
+            id: 'CONTO-101',
+            branchId: 'BR-MI01',
+            customer: 'Giulia R.',
+            productUid: 'BR-MI01-SKU-01',
+            productName: 'Caffè in Grani Tostatura Scura (500g)',
+            mode: 'out',
+            qty: 2,
+            unitPrice: 14.50,
+            createdAt: '10:18'
+          },
+          {
+            id: 'CONTO-102',
+            branchId: 'BR-TO02',
+            customer: 'Tavolo 4',
+            productUid: 'BR-TO02-SKU-06',
+            productName: 'Matcha Cerimoniale Giapponese (200g)',
+            mode: 'out',
+            qty: 1,
+            unitPrice: 29.00,
+            createdAt: '10:42'
+          }
+        ],
+        pendingOrders: [
+          {
+            id: 'ORD-901',
+            branchId: 'BR-MI01',
+            productUid: 'BR-MI01-SKU-03',
+            productName: 'Sciroppo Vaniglia Bourbon (750ml)',
+            mode: 'out',
+            qty: 5,
+            unitPrice: 11.80,
+            reason: 'Zero stock'
+          }
+        ],
+        auditLogs: [
+          '10:42 • CONTO-102 parked at Filiale Torino Porta Nuova',
+          '10:18 • CONTO-101 parked at Filiale Milano Duomo'
+        ]
+      };
+    }
+
+    let state = loadState();
+    let currentLang = localStorage.getItem(LANG_KEY) || 'th';
+    let loginRoleDraft = 'manager';
+    let cashflowChartInstance = null;
+
+    function t(key) {
+      return (TRANSLATIONS[currentLang] && TRANSLATIONS[currentLang][key]) || TRANSLATIONS.en[key] || key;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return { ...createInitialState(), ...JSON.parse(raw) };
+      } catch (e) {}
+      return createInitialState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem(LANG_KEY, lang);
+      document.documentElement.lang = lang;
+      ['langSelectLogin', 'langSelectHeader', 'langSelectMobileHeader'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = lang;
+      });
+      applyTranslations();
+      renderAll();
+    }
+
+    function applyTranslations() {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        el.textContent = t(key);
+      });
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const colors = {
+        success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200',
+        warn: 'bg-amber-950/95 border-amber-500/50 text-amber-200',
+        error: 'bg-rose-950/95 border-rose-500/50 text-rose-200',
+        info: 'bg-slate-900/95 border-cyan-500/50 text-cyan-200'
+      };
+      const div = document.createElement('div');
+      div.className = `pointer-events-auto rounded-2xl border px-4 py-3 text-xs sm:text-sm font-semibold flex items-center justify-between shadow-2xl backdrop-blur-md transition-all ${colors[type] || colors.info}`;
+      div.innerHTML = `<span>${msg}</span><button onclick="this.parentElement.remove()" class="ml-3 p-1 opacity-70 hover:opacity-100">✕</button>`;
+      container.prepend(div);
+      setTimeout(() => div.remove(), 4000);
+    }
+
+    function addAudit(message) {
+      const now = new Date().toTimeString().slice(0, 5);
+      const actor = state.session ? `${state.session.name} (${state.session.role})` : 'System';
+      state.auditLogs.unshift(`${now} • ${actor}: ${message}`);
+      state.auditLogs = state.auditLogs.slice(0, 50);
+    }
+
+    // AUTH & ROLE HANDLING
+    function populateLoginBranches() {
+      const sel = document.getElementById('loginStaffBranch');
+      if (!sel) return;
+      sel.innerHTML = state.branches.map(b => `<option value="${b.id}">${b.code} - ${b.name}</option>`).join('');
+    }
+
+    function selectLoginRole(role) {
+      loginRoleDraft = role;
+      const mBtn = document.getElementById('roleBtnManager');
+      const sBtn = document.getElementById('roleBtnStaff');
+      const branchBox = document.getElementById('staffBranchContainer');
+      const userInput = document.getElementById('loginUserName');
+
+      if (role === 'manager') {
+        mBtn.className = 'p-3.5 rounded-2xl border border-cyan-500 bg-cyan-500/15 text-left transition touch-target';
+        sBtn.className = 'p-3.5 rounded-2xl border border-slate-700 bg-[#060911] hover:border-slate-500 text-left transition touch-target';
+        branchBox.classList.add('hidden');
+        if (userInput && userInput.value === 'Staff Member') userInput.value = 'Elena Rossi';
+      } else {
+        sBtn.className = 'p-3.5 rounded-2xl border border-emerald-500 bg-emerald-500/15 text-left transition touch-target';
+        mBtn.className = 'p-3.5 rounded-2xl border border-slate-700 bg-[#060911] hover:border-slate-500 text-left transition touch-target';
+        branchBox.classList.remove('hidden');
+        if (userInput && userInput.value === 'Elena Rossi') userInput.value = 'Staff Member';
+      }
+    }
+
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('loginUserName').value.trim() || 'Operator';
+      const staffBranch = document.getElementById('loginStaffBranch').value || state.branches[0].id;
+
+      state.session = {
+        role: loginRoleDraft,
+        name,
+        branchId: loginRoleDraft === 'staff' ? staffBranch : 'ALL'
+      };
+
+      if (loginRoleDraft === 'staff') {
+        state.selectedBranchId = staffBranch;
+        state.movementBranchId = staffBranch;
+      } else {
+        state.selectedBranchId = 'ALL';
+      }
+
+      addAudit(`Signed in as ${loginRoleDraft.toUpperCase()}`);
+      saveState();
+      syncAuthShell();
+      renderAll();
+    }
+
+    function logout() {
+      state.session = null;
+      saveState();
+      syncAuthShell();
+    }
+
+    function isManager() {
+      return state.session && state.session.role === 'manager';
+    }
+
+    function syncAuthShell() {
+      const loginScreen = document.getElementById('loginScreen');
+      const appShell = document.getElementById('appShell');
+      const mobileBottomNav = document.getElementById('mobileBottomNav');
+      populateLoginBranches();
+
+      if (!state.session) {
+        loginScreen.classList.remove('hidden');
+        appShell.classList.add('hidden');
+        if (mobileBottomNav) mobileBottomNav.classList.add('hidden');
+        return;
+      }
+
+      loginScreen.classList.add('hidden');
+      appShell.classList.remove('hidden');
+      if (mobileBottomNav) mobileBottomNav.classList.remove('hidden');
+
+      const roleBadge = document.getElementById('sessionRoleBadge');
+      const userDisp = document.getElementById('currentUserDisplay');
+      const userSub = document.getElementById('currentUserSub');
+      const addBranchBtns = ['sidebarAddBranchBtn', 'headerAddBranchBtn', 'sectionAddBranchBtn'];
+      const netCard = document.getElementById('kpiNetProfitCard');
+
+      if (isManager()) {
+        roleBadge.textContent = '👑 Manager';
+        roleBadge.className = 'inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30';
+        userSub.textContent = `Manager • ${t('allBranchesBtn')}`;
+        addBranchBtns.forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove('hidden'); });
+        if (netCard) netCard.classList.remove('opacity-60');
+      } else {
+        const b = getBranchById(state.session.branchId);
+        roleBadge.textContent = '🧑‍💼 Staff';
+        roleBadge.className = 'inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+        userSub.textContent = `Staff • ${b ? b.code : state.session.branchId}`;
+        addBranchBtns.forEach(id => { const el = document.getElementById(id); if (el) el.classList.add('hidden'); });
+      }
+      if (userDisp) userDisp.textContent = state.session.name;
+    }
+
+    // BRANCH HELPERS & SELECTION
+    function getBranchById(id) {
+      return state.branches.find(b => b.id === id);
+    }
+
+    function selectBranch(branchId) {
+      if (!isManager() && branchId !== state.session.branchId) {
+        showToast(`${t('managerOnlyRestricted')} (${t('viewBranchPrefix')}${getBranchById(state.session.branchId)?.name || ''})`, 'warn');
+        state.selectedBranchId = state.session.branchId;
+      } else {
+        state.selectedBranchId = branchId;
+      }
+      if (branchId !== 'ALL') {
+        state.movementBranchId = branchId;
+      } else if (state.branches.length > 0) {
+        state.movementBranchId = state.branches[0].id;
+      }
+      saveState();
+      renderAll();
+    }
+
+    function openAddBranchModal() {
+      if (!isManager()) {
+        showToast(t('managerOnlyRestricted'), 'warn');
+        return;
+      }
+      document.getElementById('addBranchModal').classList.remove('hidden');
+      document.getElementById('addBranchModal').classList.add('flex');
+    }
+
+    function closeAddBranchModal() {
+      document.getElementById('addBranchModal').classList.add('hidden');
+      document.getElementById('addBranchModal').classList.remove('flex');
+    }
+
+    function handleAddBranchSubmit(e) {
+      e.preventDefault();
+      if (!isManager()) return;
+      const name = document.getElementById('newBranchName').value.trim();
+      const code = document.getElementById('newBranchCode').value.trim().toUpperCase();
+      const city = document.getElementById('newBranchCity').value.trim();
+      const manager = document.getElementById('newBranchManager').value.trim() || 'Manager';
+      const copyCatalog = document.getElementById('newBranchCopyCatalog').checked;
+
+      const id = 'BR-' + code.replace(/[^A-Z0-9]/g, '') + '-' + Math.floor(10 + Math.random() * 89);
+      state.branches.push({ id, code, name, city, manager });
+      state.branchFinancials[id] = createEmptyBranchFinancials();
+
+      if (copyCatalog) {
+        const templateItems = INITIAL_PRODUCTS.filter(p => p.branchId === 'BR-MI01');
+        templateItems.forEach(item => {
+          state.products.push({
+            uid: `${id}-${item.id}`,
+            id: item.id,
+            branchId: id,
+            name: item.name,
+            price: item.price,
+            cost: item.cost,
+            stock: item.stock,
+            minStock: item.minStock
+          });
+        });
+      }
+
+      state.selectedBranchId = id;
+      state.movementBranchId = id;
+      addAudit(`Created branch ${code} (${name})`);
+      saveState();
+      closeAddBranchModal();
+      e.target.reset();
+      showToast(`✅ ${name}`, 'success');
+      renderAll();
+    }
+
+    // MOVEMENT, HELD BILLS & APPROVALS
+    function setActionMode(mode) {
+      state.actionMode = mode;
+      const outBtn = document.getElementById('modeOutBtn');
+      const inBtn = document.getElementById('modeInBtn');
+      const submitBtn = document.getElementById('submitMovementBtn');
+
+      if (mode === 'out') {
+        outBtn.className = 'py-3 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-rose-500 text-white shadow-lg shadow-rose-950/50 touch-target';
+        inBtn.className = 'py-3 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-white touch-target';
+        submitBtn.className = 'sm:col-span-2 py-3 px-4 rounded-xl bg-rose-500 hover:bg-rose-400 active:scale-[0.99] text-white font-extrabold text-sm transition touch-target';
+      } else {
+        inBtn.className = 'py-3 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-950/50 touch-target';
+        outBtn.className = 'py-3 px-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-white touch-target';
+        submitBtn.className = 'sm:col-span-2 py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-extrabold text-sm transition touch-target';
+      }
+      onMovementProductChange();
+    }
+
+    function onMovementBranchChange() {
+      const sel = document.getElementById('movementBranchSelect');
+      if (!sel) return;
+      if (!isManager() && sel.value !== state.session.branchId) {
+        sel.value = state.session.branchId;
+        showToast(t('managerOnlyRestricted'), 'warn');
+        return;
+      }
+      state.movementBranchId = sel.value;
+      populateMovementProductSelect();
+    }
+
+    function populateMovementProductSelect() {
+      const prodSel = document.getElementById('movementProductSelect');
+      if (!prodSel) return;
+      const items = state.products.filter(p => p.branchId === state.movementBranchId);
+      if (items.length === 0) {
+        prodSel.innerHTML = '<option value="">--</option>';
+        document.getElementById('movementPriceInput').value = '0.00';
+        updateMovementTotalPreview();
+        return;
+      }
+      prodSel.innerHTML = items.map(p => `<option value="${p.uid}">${p.name} (${p.stock})</option>`).join('');
+      onMovementProductChange();
+    }
+
+    function onMovementProductChange() {
+      const prodUid = document.getElementById('movementProductSelect').value;
+      const prod = state.products.find(p => p.uid === prodUid);
+      const priceInput = document.getElementById('movementPriceInput');
+      if (prod && priceInput) {
+        priceInput.value = (state.actionMode === 'out' ? prod.price : prod.cost).toFixed(2);
+      }
+      updateMovementTotalPreview();
+    }
+
+    function updateMovementTotalPreview() {
+      const qty = Math.max(0, Number(document.getElementById('movementQtyInput').value || 0));
+      const price = Math.max(0, Number(document.getElementById('movementPriceInput').value || 0));
+      document.getElementById('movementTotalPreview').textContent = `€${(qty * price).toFixed(2)}`;
+    }
+
+    function applyCompletedMovement({ branchId, productUid, mode, qty, unitPrice }) {
+      const prod = state.products.find(p => p.uid === productUid);
+      if (!prod) return;
+      if (!state.branchFinancials[branchId]) {
+        state.branchFinancials[branchId] = createEmptyBranchFinancials();
+      }
+      const fin = state.branchFinancials[branchId];
+      const total = qty * unitPrice;
+
+      if (mode === 'out') {
+        prod.stock = Math.max(0, prod.stock - qty);
+        fin.todayRevenue = Number((fin.todayRevenue + total).toFixed(2));
+        fin.salesCount += 1;
+        fin.weeklyData.inflow[fin.weeklyData.inflow.length - 1] = Number((fin.weeklyData.inflow[fin.weeklyData.inflow.length - 1] + total).toFixed(2));
+        fin.monthlyData.inflow[fin.monthlyData.inflow.length - 1] = Number((fin.monthlyData.inflow[fin.monthlyData.inflow.length - 1] + total).toFixed(2));
+      } else {
+        prod.stock += qty;
+        fin.todayExpense = Number((fin.todayExpense + total).toFixed(2));
+        fin.restockCount += 1;
+        fin.weeklyData.outflow[fin.weeklyData.outflow.length - 1] = Number((fin.weeklyData.outflow[fin.weeklyData.outflow.length - 1] + total).toFixed(2));
+        fin.monthlyData.outflow[fin.monthlyData.outflow.length - 1] = Number((fin.monthlyData.outflow[fin.monthlyData.outflow.length - 1] + total).toFixed(2));
+      }
+    }
+
+    function handleMovementSubmit(e) {
+      e.preventDefault();
+      const branchId = state.movementBranchId;
+      const productUid = document.getElementById('movementProductSelect').value;
+      const qty = Math.max(1, parseInt(document.getElementById('movementQtyInput').value, 10) || 1);
+      const unitPrice = Math.max(0, parseFloat(document.getElementById('movementPriceInput').value) || 0);
+      const prod = state.products.find(p => p.uid === productUid);
+      if (!prod) return;
+
+      const needsZeroApproval = state.rules.lockZeroStock && state.actionMode === 'out' && prod.stock < qty;
+      const needsBulkApproval = state.rules.askOver50 && qty > 50;
+
+      if (needsZeroApproval || needsBulkApproval) {
+        const ordId = 'ORD-' + Math.floor(100 + Math.random() * 899);
+        state.pendingOrders.unshift({
+          id: ordId,
+          branchId,
+          productUid,
+          productName: prod.name,
+          mode: state.actionMode,
+          qty,
+          unitPrice,
+          reason: needsZeroApproval ? 'Insufficient stock' : 'Qty > 50'
+        });
+        addAudit(`Routed ${ordId} (${prod.name} x${qty}) to approval`);
+        saveState();
+        showToast(`${ordId} → ${t('pendingBtn')}`, 'warn');
+        renderAll();
+        return;
+      }
+
+      applyCompletedMovement({ branchId, productUid, mode: state.actionMode, qty, unitPrice });
+      addAudit(`${state.actionMode.toUpperCase()} ${qty}x ${prod.name} (€${(qty * unitPrice).toFixed(2)})`);
+      saveState();
+      showToast(`✅ ${prod.name} (${qty}x)`, 'success');
+      renderAll();
+    }
+
+    function parkCurrentBill() {
+      const branchId = state.movementBranchId;
+      const productUid = document.getElementById('movementProductSelect').value;
+      const qty = Math.max(1, parseInt(document.getElementById('movementQtyInput').value, 10) || 1);
+      const unitPrice = Math.max(0, parseFloat(document.getElementById('movementPriceInput').value) || 0);
+      const customer = document.getElementById('movementCustomerInput').value.trim() || 'Walk-in';
+      const prod = state.products.find(p => p.uid === productUid);
+      if (!prod) return;
+
+      const id = 'CONTO-' + Math.floor(100 + Math.random() * 899);
+      const timeStr = new Date().toTimeString().slice(0, 5);
+      state.heldBills.unshift({
+        id,
+        branchId,
+        customer,
+        productUid,
+        productName: prod.name,
+        mode: state.actionMode,
+        qty,
+        unitPrice,
+        createdAt: timeStr
+      });
+      addAudit(`Parked bill ${id} for ${customer}`);
+      saveState();
+      showToast(`⏸ ${id}`, 'info');
+      renderAll();
+    }
+
+    function checkoutHeldBill(billId) {
+      const idx = state.heldBills.findIndex(b => b.id === billId);
+      if (idx === -1) return;
+      const bill = state.heldBills[idx];
+      applyCompletedMovement(bill);
+      state.heldBills.splice(idx, 1);
+      addAudit(`Checked out ${bill.id} (€${(bill.qty * bill.unitPrice).toFixed(2)})`);
+      saveState();
+      showToast(`✅ ${bill.id}`, 'success');
+      renderAll();
+    }
+
+    function deleteHeldBill(billId) {
+      state.heldBills = state.heldBills.filter(b => b.id !== billId);
+      addAudit(`Deleted held bill ${billId}`);
+      saveState();
+      renderAll();
+    }
+
+    function toggleRule(key, checked) {
+      if (!isManager()) {
+        showToast(t('managerOnlyRestricted'), 'warn');
+        renderAll();
+        return;
+      }
+      state.rules[key] = checked;
+      addAudit(`Updated rule ${key} = ${checked}`);
+      saveState();
+    }
+
+    function resolvePendingOrder(orderId, approve) {
+      if (!isManager()) {
+        showToast(t('managerOnlyRestricted'), 'warn');
+        return;
+      }
+      const idx = state.pendingOrders.findIndex(o => o.id === orderId);
+      if (idx === -1) return;
+      const ord = state.pendingOrders[idx];
+      state.pendingOrders.splice(idx, 1);
+      if (approve) {
+        applyCompletedMovement(ord);
+        addAudit(`Approved ${ord.id} (${ord.productName} x${ord.qty})`);
+        showToast(`✅ ${t('approveBtn')} ${ord.id}`, 'success');
+      } else {
+        addAudit(`Rejected ${ord.id}`);
+        showToast(`✕ ${t('rejectBtn')} ${ord.id}`, 'warn');
+      }
+      saveState();
+      renderAll();
+    }
+
+    // INVENTORY QUICK ADJUST & ADD PRODUCT
+    function adjustStockDelta(uid, delta) {
+      const prod = state.products.find(p => p.uid === uid);
+      if (!prod) return;
+      if (!isManager() && prod.branchId !== state.session.branchId) {
+        showToast(t('managerOnlyRestricted'), 'warn');
+        return;
+      }
+      if (delta < 0 && prod.stock <= 0) return;
+      prod.stock = Math.max(0, prod.stock + delta);
+      if (delta > 0) {
+        const fin = state.branchFinancials[prod.branchId] || createEmptyBranchFinancials();
+        fin.todayExpense = Number((fin.todayExpense + prod.cost).toFixed(2));
+        fin.restockCount += 1;
+        state.branchFinancials[prod.branchId] = fin;
+      }
+      addAudit(`Adjusted ${prod.name} (${delta > 0 ? '+' : ''}${delta})`);
+      saveState();
+      renderAll();
+    }
+
+    function openAddProductModal() {
+      const sel = document.getElementById('newProdBranch');
+      const availableBranches = isManager() ? state.branches : state.branches.filter(b => b.id === state.session.branchId);
+      sel.innerHTML = availableBranches.map(b => `<option value="${b.id}">${b.code} - ${b.name}</option>`).join('');
+      document.getElementById('addProductModal').classList.remove('hidden');
+      document.getElementById('addProductModal').classList.add('flex');
+    }
+
+    function closeAddProductModal() {
+      document.getElementById('addProductModal').classList.add('hidden');
+      document.getElementById('addProductModal').classList.remove('flex');
+    }
+
+    function handleAddProductSubmit(e) {
+      e.preventDefault();
+      const branchId = document.getElementById('newProdBranch').value;
+      const id = document.getElementById('newProdSku').value.trim().toUpperCase();
+      const name = document.getElementById('newProdName').value.trim();
+      const price = Math.max(0, parseFloat(document.getElementById('newProdPrice').value) || 0);
+      const cost = Math.max(0, parseFloat(document.getElementById('newProdCost').value) || 0);
+      const stock = Math.max(0, parseInt(document.getElementById('newProdStock').value, 10) || 0);
+
+      state.products.unshift({
+        uid: `${branchId}-${id}-${Date.now()}`,
+        id,
+        branchId,
+        name,
+        price,
+        cost,
+        stock,
+        minStock: 8
+      });
+      addAudit(`Added product ${id} (${name}) to ${branchId}`);
+      saveState();
+      closeAddProductModal();
+      e.target.reset();
+      showToast(`✅ ${name}`, 'success');
+      renderAll();
+    }
+
+    // AUDIT DRAWER & RESET DEMO MODAL
+    function openAuditDrawer() {
+      const modal = document.getElementById('auditDrawerModal');
+      const list = document.getElementById('auditModalList');
+      list.innerHTML = state.auditLogs.map(line => `
+        <div class="rounded-xl bg-[#060911] border border-slate-800/90 px-3.5 py-2.5 font-mono text-xs text-slate-300">
+          ${line}
+        </div>
+      `).join('');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAuditDrawer() {
+      const modal = document.getElementById('auditDrawerModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openResetConfirmModal() {
+      closeSidebarMobile();
+      closeAuditDrawer();
+      const modal = document.getElementById('resetConfirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeResetConfirmModal() {
+      const modal = document.getElementById('resetConfirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function executeResetDemoData() {
+      const currentSession = state.session;
+      state = createInitialState();
+      if (currentSession) {
+        state.session = currentSession;
+        if (currentSession.role === 'staff') {
+          state.selectedBranchId = currentSession.branchId;
+          state.movementBranchId = currentSession.branchId;
+        }
+      }
+      addAudit('Demo data restored to defaults');
+      saveState();
+      closeResetConfirmModal();
+      showToast('🔄 Demo data reset', 'info');
+      renderAll();
+    }
+
+    // CHART.JS RENDERING
+    function setChartPeriod(period) {
+      state.chartPeriod = period;
+      const wBtn = document.getElementById('chartPeriodWeekly');
+      const mBtn = document.getElementById('chartPeriodMonthly');
+      if (period === 'weekly') {
+        wBtn.className = 'px-4 py-2 rounded-xl text-xs font-extrabold bg-cyan-500 text-slate-950 transition touch-target';
+        mBtn.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition touch-target';
+      } else {
+        mBtn.className = 'px-4 py-2 rounded-xl text-xs font-extrabold bg-cyan-500 text-slate-950 transition touch-target';
+        wBtn.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition touch-target';
+      }
+      renderChart();
+    }
+
+    function renderChart() {
+      const ctx = document.getElementById('cashflowChart');
+      if (!ctx || typeof Chart === 'undefined') return;
+
+      const targetBranchIds = state.selectedBranchId === 'ALL'
+        ? state.branches.map(b => b.id)
+        : [state.selectedBranchId];
+
+      const periodKey = state.chartPeriod === 'monthly' ? 'monthlyData' : 'weeklyData';
+      let labels = state.chartPeriod === 'monthly' ? ['W1', 'W2', 'W3', 'W4'] : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      const inflowSum = new Array(labels.length).fill(0);
+      const outflowSum = new Array(labels.length).fill(0);
+
+      targetBranchIds.forEach(bid => {
+        const fin = state.branchFinancials[bid] || createEmptyBranchFinancials();
+        const ds = fin[periodKey];
+        if (ds && ds.labels) {
+          labels = ds.labels;
+          ds.inflow.forEach((v, i) => { inflowSum[i] = Number((inflowSum[i] + v).toFixed(2)); });
+          ds.outflow.forEach((v, i) => { outflowSum[i] = Number((outflowSum[i] + v).toFixed(2)); });
+        }
+      });
+
+      if (cashflowChartInstance) {
+        cashflowChartInstance.destroy();
+      }
+
+      cashflowChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: t('kpiRevenue'),
+              data: inflowSum,
+              backgroundColor: 'rgba(16, 185, 129, 0.78)',
+              borderRadius: 6
+            },
+            {
+              label: t('kpiExpense'),
+              data: outflowSum,
+              backgroundColor: 'rgba(244, 63, 94, 0.78)',
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: '#cbd5e1', font: { size: 12 } } }
+          },
+          scales: {
+            x: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { color: 'rgba(51,65,85,0.3)' } },
+            y: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { color: 'rgba(51,65,85,0.3)' } }
+          }
+        }
+      });
+    }
+
+    // FULL UI RENDER
+    function renderAll() {
+      applyTranslations();
+      if (!state.session) return;
+      syncAuthShell();
+
+      const visibleBranches = isManager()
+        ? state.branches
+        : state.branches.filter(b => b.id === state.session.branchId);
+
+      // Sidebar & Movement Branch Selects
+      const sideSel = document.getElementById('sidebarBranchSelect');
+      const movSel = document.getElementById('movementBranchSelect');
+
+      if (sideSel) {
+        const allOpt = isManager() ? `<option value="ALL">${t('allBranchesOption')}</option>` : '';
+        sideSel.innerHTML = allOpt + visibleBranches.map(b => `<option value="${b.id}">${b.code} - ${b.name}</option>`).join('');
+        sideSel.value = state.selectedBranchId;
+      }
+
+      if (movSel) {
+        movSel.innerHTML = visibleBranches.map(b => `<option value="${b.id}">${b.code} - ${b.name}</option>`).join('');
+        if (!visibleBranches.some(b => b.id === state.movementBranchId) && visibleBranches[0]) {
+          state.movementBranchId = visibleBranches[0].id;
+        }
+        movSel.value = state.movementBranchId;
+      }
+
+      // Badges & Scope Pills (Desktop + Mobile Bottom Nav)
+      const isAll = state.selectedBranchId === 'ALL' && isManager();
+      const activeBranchObj = getBranchById(state.selectedBranchId);
+      const scopeLabel = isAll ? t('allBranchesBtn') : (activeBranchObj ? `${activeBranchObj.code} • ${activeBranchObj.name}` : state.selectedBranchId);
+
+      document.getElementById('headerScopeBadge').textContent = scopeLabel;
+      document.getElementById('activeBranchPill').textContent = isAll ? t('viewAll') : `${t('viewBranchPrefix')}${activeBranchObj ? activeBranchObj.name : state.selectedBranchId}`;
+      document.getElementById('navBranchCount').textContent = visibleBranches.length;
+      document.getElementById('bottomBranchBadge').textContent = visibleBranches.length;
+      document.getElementById('navParkedCount').textContent = state.heldBills.length;
+      document.getElementById('headerParkedBadge').textContent = state.heldBills.length;
+      document.getElementById('bottomParkedBadge').textContent = state.heldBills.length;
+      document.getElementById('heldBillsCountBadge').textContent = state.heldBills.length;
+      document.getElementById('navPendingCount').textContent = state.pendingOrders.length;
+      document.getElementById('headerPendingBadge').textContent = state.pendingOrders.length;
+      document.getElementById('bottomPendingBadge').textContent = state.pendingOrders.length;
+      document.getElementById('pendingQueueCountBadge').textContent = state.pendingOrders.length;
+      document.getElementById('navAuditCount').textContent = state.auditLogs.length;
+
+      // Branch Cards Grid
+      const grid = document.getElementById('branchCardsGrid');
+      grid.innerHTML = visibleBranches.map(b => {
+        const fin = state.branchFinancials[b.id] || createEmptyBranchFinancials();
+        const bProds = state.products.filter(p => p.branchId === b.id);
+        const outCnt = bProds.filter(p => p.stock <= 0).length;
+        const selectedClass = state.selectedBranchId === b.id
+          ? 'border-cyan-400 bg-cyan-500/10 ring-1 ring-cyan-400/50'
+          : 'border-slate-800/90 bg-[#060911]/70 hover:border-slate-700';
+
+        return `
+          <div onclick="selectBranch('${b.id}')" class="cursor-pointer rounded-2xl border ${selectedClass} p-4 active:scale-[0.99] transition space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 text-cyan-300">${b.code}</span>
+                <h3 class="text-sm sm:text-base font-extrabold text-white mt-1.5">${b.name}</h3>
+                <p class="text-xs text-slate-400">${b.city} • ${b.manager}</p>
+              </div>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full shrink-0 ${outCnt > 0 ? 'bg-rose-500/15 text-rose-300' : 'bg-emerald-500/15 text-emerald-300'}">
+                ${t('statusOut')}: ${outCnt}
+              </span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-2.5 border-t border-slate-800/80 text-xs">
+              <div>
+                <span class="text-slate-400 block">${t('kpiRevenue')}</span>
+                <span class="text-sm font-extrabold text-emerald-400">€${fin.todayRevenue.toFixed(2)}</span>
+              </div>
+              <div>
+                <span class="text-slate-400 block">${t('kpiExpense')}</span>
+                <span class="text-sm font-extrabold text-rose-400">€${fin.todayExpense.toFixed(2)}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // KPI Calculation
+      const scopedBranchIds = isAll ? visibleBranches.map(b => b.id) : [state.selectedBranchId];
+      let revSum = 0, expSum = 0, salesSum = 0, restockSum = 0;
+      scopedBranchIds.forEach(bid => {
+        const fin = state.branchFinancials[bid] || createEmptyBranchFinancials();
+        revSum += fin.todayRevenue;
+        expSum += fin.todayExpense;
+        salesSum += fin.salesCount;
+        restockSum += fin.restockCount;
+      });
+
+      const scopedProducts = state.products.filter(p => scopedBranchIds.includes(p.branchId));
+      const outCount = scopedProducts.filter(p => p.stock <= 0).length;
+      const lowCount = scopedProducts.filter(p => p.stock > 0 && p.stock < p.minStock).length;
+
+      document.getElementById('kpiRevenueValue').textContent = `€${revSum.toFixed(2)}`;
+      document.getElementById('kpiSalesCount').textContent = `${salesSum} tx`;
+      document.getElementById('kpiExpenseValue').textContent = `€${expSum.toFixed(2)}`;
+      document.getElementById('kpiRestockCount').textContent = `${restockSum} tx`;
+      document.getElementById('kpiNetProfitValue').textContent = isManager() ? `€${(revSum - expSum).toFixed(2)}` : '•••';
+      document.getElementById('kpiAlertStockValue').textContent = `${outCount} / ${lowCount}`;
+      document.getElementById('navSkuCount').textContent = scopedProducts.length;
+      document.getElementById('bottomSkuBadge').textContent = scopedProducts.length;
+
+      // POS Product Dropdown
+      populateMovementProductSelect();
+
+      // Held Bills List
+      const heldList = document.getElementById('heldBillsList');
+      const visibleHeld = isAll ? state.heldBills : state.heldBills.filter(b => scopedBranchIds.includes(b.branchId));
+      if (visibleHeld.length === 0) {
+        heldList.innerHTML = `<p class="text-xs text-slate-500 py-6 text-center">${t('noHeldBills')}</p>`;
+      } else {
+        heldList.innerHTML = visibleHeld.map(b => {
+          const br = getBranchById(b.branchId);
+          return `
+            <div class="rounded-xl bg-[#060911] border border-slate-800 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-mono font-bold text-cyan-300">${b.id}</span>
+                  <span class="text-[11px] text-slate-400">${br ? br.code : b.branchId} • ${b.createdAt}</span>
+                </div>
+                <p class="text-xs sm:text-sm font-bold text-white truncate mt-0.5">${b.customer} — ${b.productName} (x${b.qty})</p>
+                <p class="text-xs font-extrabold text-emerald-400 mt-0.5">€${(b.qty * b.unitPrice).toFixed(2)}</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button onclick="checkoutHeldBill('${b.id}')" class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold touch-target">${t('checkoutBtn')}</button>
+                <button onclick="deleteHeldBill('${b.id}')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-rose-300 text-xs font-bold touch-target">${t('deleteBtn')}</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Rules & Pending Queue
+      document.getElementById('ruleLockZero').checked = !!state.rules.lockZeroStock;
+      document.getElementById('ruleAskOver50').checked = !!state.rules.askOver50;
+
+      const pendingList = document.getElementById('pendingOrdersList');
+      const visiblePending = isAll ? state.pendingOrders : state.pendingOrders.filter(o => scopedBranchIds.includes(o.branchId));
+      if (visiblePending.length === 0) {
+        pendingList.innerHTML = `<p class="text-xs text-slate-500 py-6 text-center">${t('noPendingOrders')}</p>`;
+      } else {
+        pendingList.innerHTML = visiblePending.map(o => {
+          const br = getBranchById(o.branchId);
+          return `
+            <div class="rounded-xl bg-[#060911] border border-amber-500/30 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-mono font-bold text-amber-300">${o.id}</span>
+                  <span class="text-[11px] text-slate-400">${br ? br.code : o.branchId} • ${o.reason}</span>
+                </div>
+                <p class="text-xs sm:text-sm font-bold text-white truncate mt-0.5">${o.productName} (${o.mode.toUpperCase()} x${o.qty})</p>
+              </div>
+              ${isManager() ? `
+                <div class="flex items-center gap-2 shrink-0">
+                  <button onclick="resolvePendingOrder('${o.id}', true)" class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold touch-target">${t('approveBtn')}</button>
+                  <button onclick="resolvePendingOrder('${o.id}', false)" class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-xs font-bold touch-target">${t('rejectBtn')}</button>
+                </div>
+              ` : `<span class="text-[11px] text-amber-300 font-semibold">${t('managerOnlyRestricted')}</span>`}
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Inventory Rendering (Mobile Cards + Tablet/Desktop Table)
+      const q = (document.getElementById('inventorySearchInput').value || '').toLowerCase().trim();
+      const filteredProds = scopedProducts.filter(p => !q || p.name.toLowerCase().includes(q) || p.id.toLowerCase().includes(q));
+      const tbody = document.getElementById('inventoryTableBody');
+      const mobileCards = document.getElementById('inventoryMobileCards');
+
+      tbody.innerHTML = filteredProds.map(p => {
+        const br = getBranchById(p.branchId);
+        let statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300">${t('statusOk')}</span>`;
+        if (p.stock <= 0) {
+          statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-300">${t('statusOut')}</span>`;
+        } else if (p.stock < p.minStock) {
+          statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300">${t('statusLow')}</span>`;
+        }
+
+        return `
+          <tr class="hover:bg-slate-800/30 transition">
+            <td class="py-3 px-3 text-xs font-mono text-cyan-300">${br ? br.code : p.branchId}</td>
+            <td class="py-3 px-3 font-semibold text-white">${p.name}</td>
+            <td class="py-3 px-3 font-mono text-xs text-slate-400">${p.id}</td>
+            <td class="py-3 px-3 text-center font-mono font-bold text-white text-base">${p.stock}</td>
+            <td class="py-3 px-3 text-center">${statusBadge}</td>
+            <td class="py-3 px-3 text-right font-mono text-emerald-400 font-bold">€${p.price.toFixed(2)}</td>
+            <td class="py-3 px-3 text-right">
+              <div class="inline-flex items-center gap-1.5">
+                <button onclick="adjustStockDelta('${p.uid}', -1)" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-rose-300 font-extrabold text-sm transition">-1</button>
+                <button onclick="adjustStockDelta('${p.uid}', 1)" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-emerald-500/20 text-emerald-300 font-extrabold text-sm transition">+1</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      mobileCards.innerHTML = filteredProds.map(p => {
+        const br = getBranchById(p.branchId);
+        let statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300">${t('statusOk')}</span>`;
+        if (p.stock <= 0) {
+          statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-300">${t('statusOut')}</span>`;
+        } else if (p.stock < p.minStock) {
+          statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300">${t('statusLow')}</span>`;
+        }
+
+        return `
+          <div class="rounded-2xl bg-[#060911]/90 border border-slate-800 p-4 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 text-cyan-300">${br ? br.code : p.branchId}</span>
+                  <span class="text-[11px] font-mono text-slate-400">${p.id}</span>
+                </div>
+                <h4 class="text-sm font-bold text-white mt-1.5 leading-snug">${p.name}</h4>
+              </div>
+              <div class="shrink-0">${statusBadge}</div>
+            </div>
+
+            <div class="flex items-center justify-between pt-2.5 border-t border-slate-800/80">
+              <div>
+                <span class="text-[11px] text-slate-400 block">${t('colPrice')}</span>
+                <span class="text-base font-extrabold font-mono text-emerald-400">€${p.price.toFixed(2)}</span>
+              </div>
+
+              <div class="flex items-center gap-2.5">
+                <button onclick="adjustStockDelta('${p.uid}', -1)" aria-label="Decrease stock" class="w-11 h-11 rounded-xl bg-slate-800 active:bg-rose-500/30 text-rose-300 font-black text-base flex items-center justify-center touch-target">-1</button>
+                <div class="min-w-[42px] text-center">
+                  <span class="text-[10px] text-slate-400 block">${t('colStock')}</span>
+                  <span class="text-lg font-black font-mono text-white">${p.stock}</span>
+                </div>
+                <button onclick="adjustStockDelta('${p.uid}', 1)" aria-label="Increase stock" class="w-11 h-11 rounded-xl bg-slate-800 active:bg-emerald-500/30 text-emerald-300 font-black text-base flex items-center justify-center touch-target">+1</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Inline Audit Log
+      document.getElementById('auditLogList').innerHTML = state.auditLogs.slice(0, 8)
+        .map(line => `<div class="py-1.5 border-b border-slate-800/50 last:border-0 font-mono text-[11px] sm:text-xs">${line}</div>`)
+        .join('');
+
+      renderChart();
+    }
+
+    function navigateToSection(sectionId, navId) {
+      closeSidebarMobile();
+      const el = document.getElementById(sectionId);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      if (navId) {
+        document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+          btn.classList.remove('text-cyan-400', 'bg-cyan-500/10');
+          btn.classList.add('text-slate-400');
+        });
+        const activeBtn = document.getElementById(navId);
+        if (activeBtn) {
+          activeBtn.classList.remove('text-slate-400');
+          activeBtn.classList.add('text-cyan-400', 'bg-cyan-500/10');
+        }
+      }
+    }
+
+    function openSidebarMobile() {
+      document.getElementById('sidebar').classList.remove('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.remove('hidden');
+    }
+
+    function closeSidebarMobile() {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.add('hidden');
+    }
+
+    setInterval(() => {
+      const el = document.getElementById('liveClock');
+      if (el) el.textContent = new Date().toTimeString().slice(0, 8);
+    }, 1000);
+
+    // Boot
+    setLanguage(currentLang);
+    syncAuthShell();
+    renderAll();
+  </script>
+</body>
+</html>
